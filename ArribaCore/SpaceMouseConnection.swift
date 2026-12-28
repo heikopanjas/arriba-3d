@@ -4,8 +4,8 @@ protocol SpaceMouseConnection: Sendable {
     var method: ConnectionMethod { get }
 
     /// Returns nil on removal. Other read failures throw.
-    func read() async throws -> InputReport?
+    func read() async throws(ConnectionFailure) -> InputReport?
 
     /// Unblocks any pending read. Repeated calls are safe.
-    func close() async -> Void
+    @MainActor func close() -> Void
 }

@@ -18,7 +18,7 @@ struct AppShellTests {
         #expect(Bundle.main.bundleIdentifier == "com.panjas.arriba3d")
         #expect(Bundle.main.object(forInfoDictionaryKey: "LSUIElement") as? Bool == true)
         let spy = ApplicationSpy()
-        let menu = StatusMenu(status: .waiting, application: spy)
+        let menu = StatusMenu(status: .waiting, application: spy, retry: {})
         _ = menu.body
         #expect(menu.status.title == "Waiting for SpaceMouse")
         #expect(spy.requests == 0)

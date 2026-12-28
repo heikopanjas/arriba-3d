@@ -106,9 +106,41 @@ final class BranchVisitor: SyntaxVisitor {
         return .visitChildren
     }
 
+    // A single throwing call and an unfiltered catch have two observable outcomes.
+    override func visit(_ node: DoStmtSyntax) -> SyntaxVisitorContinueKind {
+        guard node.catchClauses.count == 1, let handler = node.catchClauses.first, handler.catchItems.isEmpty == true,
+            node.body.tokens(viewMode: .sourceAccurate).filter({ $0.tokenKind == .keyword(.try) }).count == 1
+        else {
+            self.reject(node)
+            return .skipChildren
+        }
+        let id = self.register(node, "do", ["returned", "caught"])
+        let start = handler.body.leftBrace.endPositionBeforeTrailingTrivia.utf8Offset
+        self.insertions[start, default: ""] += " BranchProbe.hit(\"\(id).caught\"); "
+        self.handled[node.id] = id
+        return .visitChildren
+    }
+
+    private var handled: [SyntaxIdentifier: String] = [:]
+
+    override func visit(_ node: TryExprSyntax) -> SyntaxVisitorContinueKind {
+        var parent = node.parent
+        while let ancestor = parent {
+            if let id = self.handled[ancestor.id] {
+                let start = node.positionAfterSkippingLeadingTrivia.utf8Offset
+                let end = node.endPositionBeforeTrailingTrivia.utf8Offset
+                self.insertions[start, default: ""] += "BranchProbe.returned(\"\(id)\", "
+                self.insertions[end] = ")" + self.insertions[end, default: ""]
+                break
+            }
+            parent = ancestor.parent
+        }
+        return .visitChildren
+    }
+
     override func visit(_ token: TokenSyntax) -> SyntaxVisitorContinueKind {
         switch token.tokenKind {
-            case .poundIf, .keyword(.catch), .keyword(.fallthrough):
+            case .poundIf, .keyword(.fallthrough):
                 self.reject(token)
             case .postfixQuestionMark:
                 if token.parent?.is(OptionalTypeSyntax.self) == false {

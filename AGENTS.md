@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 00:19:13 CET
+**Last updated:** 2026-12-29 00:41:34 CET
 
 <!-- {preamble} -->
 
@@ -136,7 +136,7 @@ excludes the report ID. A single task reads sequentially. Closing is idempotent
 and must unblock a pending read, including on task cancellation.
 
 ```swift
-enum ConnectionMethod: Sendable {
+public enum ConnectionMethod: Sendable {
     case cable
     case receiver
     case bluetooth
@@ -150,8 +150,8 @@ struct InputReport: Sendable {
 protocol SpaceMouseConnection: Sendable {
     var model: String { get }
     var method: ConnectionMethod { get }
-    func read() async throws -> InputReport?
-    func close() async -> Void
+    func read() async throws(ConnectionFailure) -> InputReport?
+    @MainActor func close() -> Void
 }
 
 struct SpaceMouseState: Sendable, Equatable {
@@ -171,15 +171,23 @@ protocol SpaceMouseDecoder {
   Keep axis ranges and button numbering in the device definition.
 - The Compact decoder matches the report ID and exact payload length together.
   Supply six bytes for ID 1 or 2 and two bytes for ID 3, excluding the ID.
-  Preserve signed counts outside the advertised range. Keep buttons numbered
-  1 and 2 until H1 confirms their physical positions.
+  Preserve signed counts outside the advertised range. H1 verified button 1
+  on the left and 2 on the right. USB callbacks include the ID. Require 7,
+  7 or 3 bytes respectively and verify the prefix before stripping it.
+- Keep IOKit service matching, nonexclusive opens, input callbacks and synchronous
+  close on the main run loop in `ArribaCore/HID/`. Stop discovery on sleep and
+  termination. Rescan on wake or Reconnect. Keep the existing endpoint while
+  present and select the lowest registry ID when starting a session.
+- Use the supplied template PDFs in `Arriba3D/Assets.xcassets/`. Use the
+  outline while disconnected and the filled Compact when connected.
 - Allocate a fresh session ID and neutral decoder on each open. Keep one active
-  session for the monitor. Invalidate its ID and reset input before awaiting
-  cleanup on removal, read failure, cancellation or switching endpoints.
+  session for the monitor. Invalidate its ID and reset input before cleanup
+  on removal, read failure, cancellation or switching endpoints.
   Close the connection on every exit path. Ignore late input and completion
   from older sessions, even for the same model.
 - Process every report in order before coalescing snapshots for display. Never
   drop a partial update to make room for a different axis or button report.
+  The USB queue holds 256 reports. Overflow fails the session and clears input.
   Only send complete snapshots and device metadata to the UI.
 - Connect only to a verified controller interface. An idle receiver does not
   establish a connection. Confirm the paired device and its availability before
@@ -222,7 +230,9 @@ Verify all sources against the compiler file lists. A compiled source absent
 from LLVM must pass the declaration-only syntax check and have zero decisions.
 
 Use Swift Testing for automated tests. Keep the default suite runnable without
-a connected SpaceMouse or permission to control other apps.
+a connected SpaceMouse or permission to control other apps. Set
+`ARRIBA_SIMULATED=1` in the XcodeGen test action to suppress live discovery.
+Keep the opt-in `Tests/Hardware/` diagnostic outside the app and test scheme.
 
 - Put unit tests under `Tests/` alongside fixtures for each supported report format. Check signed axis values, both buttons, neutral input and malformed reports.
 - Use simulated input and recorded output in integration tests under `Tests/` to verify profile changes and disconnects without sending real events.

@@ -42,6 +42,8 @@ def digest(sources):
     files = [ROOT / "project.yml", ROOT / "build.sh"]
     for names in sources.values():
         files.extend(ROOT / name for name in names)
+    for target in sources:
+        files.extend(p for p in (ROOT / target).rglob("*") if p.is_file() and ".xcassets/" in str(p))
     for folder in (TOOLS, ROOT / "Tests"):
         files.extend(p for p in folder.rglob("*") if p.suffix in (".swift", ".py"))
     result = hashlib.sha256()
@@ -82,11 +84,11 @@ def qualify(directory):
     records = instrument(tool, FIXTURES / fixture.name, fixture, "q")
     # Independent oracle in source order. The first run takes only (true, 2).
     kinds = ["true false"] * 2 + ["case", "case"] + ["true false"] * 3
-    kinds += ["some nil"] * 2 + ["true false"] * 6 + ["some nil"]
+    kinds += ["some nil"] * 2 + ["true false"] * 6 + ["some nil", "returned caught"]
     expected = {f"q-{i}.{outcome}" for i, pair in enumerate(kinds) for outcome in pair.split()}
     partial = {f"q-{key}" for key in (
         "0.true 1.true 2.case 4.true 5.true 5.false 6.true 6.false 7.some 8.some "
-        "8.nil 9.true 10.true 11.true 12.true 13.true 15.some").split()}
+        "8.nil 9.true 10.true 11.true 12.true 13.true 15.some 16.returned").split()}
     require(set(records) == expected, f"Unexpected probe inventory: {records}")
     unsupported = directory / "Unsupported.swift"
     unsupported.write_text("func check(_ n: Int?) { if case .some = n { print(n as Any) } }\n")
@@ -95,7 +97,7 @@ def qualify(directory):
     require(refusal.returncode != 0 and "unsupported decision" in refusal.stderr,
             "Unqualified decision syntax must block coverage")
     sample = directory / "Declaration.swift"
-    sample.write_text("protocol Example { func read() -> Int }\n")
+    sample.write_text("protocol Example { @MainActor func read() -> Int }\n")
     run(tool, sample, "--declarations")
     for code in ("struct S { let value = 42 }", "struct S { func f() {} }",
                  "struct S { var value: Int { 42 } }", "enum E { case item(Int = 1) }"):
@@ -136,6 +138,8 @@ def suite(folder, sources, branch_tool=None):
                 audit[target][name] = len(points)
             else:
                 shutil.copyfile(ROOT / name, destination)
+        for catalog in (ROOT / target).rglob("*.xcassets"):
+            shutil.copytree(catalog, folder / catalog.relative_to(ROOT))
         if branch_tool:
             runtime(folder / target, hits)
     run("xcodegen", "generate", cwd=folder)

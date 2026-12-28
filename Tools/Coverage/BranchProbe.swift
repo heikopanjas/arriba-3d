@@ -20,6 +20,11 @@ enum BranchProbe {
         return value
     }
 
+    static func returned<Value>(_ id: String, _ result: Value) -> Value {
+        Self.hit(id + ".returned")
+        return result
+    }
+
     static func optional<Value>(_ id: String, _ value: Value?) -> Value? {
         Self.hit(id + (value == nil ? ".nil" : ".some"))
         return value

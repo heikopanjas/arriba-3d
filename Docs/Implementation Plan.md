@@ -1,10 +1,10 @@
 # Arriba3D implementation plan
 
-**Goal** · 0.2.0 read-only SpaceMouse Compact monitor · **Starting point** · 0.1.0 repository guidance · **Date** · 2026-12-28
+**Goal** · 0.2.0 read-only SpaceMouse Compact monitor · **Starting point** · 0.1.0 repository guidance · **Date** · 2026-12-29
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P3.1.** P1 and P2 are verified. Work in phase order
+**Next step · P5.1.** P1 through P4 are verified. Work in phase order
 unless a dependency below allows otherwise. Each checkbox can be assigned by
 its ID. Mark it done after verification and record the result or link to the
 test. Keep failed or untested checks open. No step requires an automatic commit.
@@ -140,7 +140,7 @@ IOKit, SwiftUI, device access or wall-clock delays are needed for these tests.
 passed. The [replay tests](../Tests/ArribaCoreTests/CompactReportDecoderTests.swift)
 checked all six snapshots and accepted five reports. A separate optimized
 check exercised all 65,536 bit patterns for each axis group and for the
-two-byte button payload. H1 still needs to verify real framing and orientation.
+two-byte button payload. P4 records the subsequent live verification.
 
 | Target | Lines | Functions | Regions | Branches |
 | --- | --- | --- | --- | --- |
@@ -153,22 +153,22 @@ their syntax and confirmed zero decisions. All nine gate checks passed.
 
 ## P3 · Own one connection at a time
 
-- [ ] **P3.1** Create test doubles for discovery, `SpaceMouseConnection` and
+- [x] **P3.1** Create test doubles for discovery, `SpaceMouseConnection` and
   a controllable monotonic clock. Let tests pause an open or read, inject
   reports and failures and observe close counts. Replay the same fixtures
   with cable, receiver and Bluetooth metadata.
-- [ ] **P3.2** Write lifecycle tests for all [connection states](Software%20Specification.md#connection-states).
+- [x] **P3.2** Write lifecycle tests for all [connection states](Software%20Specification.md#connection-states).
   Cover two candidates, delayed open, removal during a read, reopening the
   same model, late updates and failures from the old session, and cancellation
   with no more reports. Synchronize on events instead of sleeping.
-- [ ] **P3.3** Implement `SpaceMouseSession.swift` with one serialized owner,
+- [x] **P3.3** Implement `SpaceMouseSession.swift` with one serialized owner,
   generation checks, a session-local decoder and one reader. Invalidate before
   awaiting cleanup. Cancel and close on all exit paths, including stale opens.
   Publish neutral state immediately on loss.
-- [ ] **P3.4** Implement a bounded, ordered input queue. On overflow invalidate
+- [x] **P3.4** Implement a bounded, ordered input queue. On overflow invalidate
   the session, report the failure and allow recovery. Test a stalled consumer
   and a burst ending in button release. Keep UI coalescing downstream of decoding.
-- [ ] **P3.5** Implement accepted-report counting with the injected clock.
+- [x] **P3.5** Implement accepted-report counting with the injected clock.
   Test idle intervals, repeats, invalid reports, delayed sampling and session
   resets. Store only the latest complete snapshot for presentation.
 
@@ -176,27 +176,35 @@ their syntax and confirmed zero decisions. All nine gate checks passed.
 switch, finishing or failing the old read cannot alter the new state. Repeated
 close is safe, suspended readers finish and no test depends on physical input.
 
+**P3 verification · 2026-12-29 · 0.4.0 build 3.**
+[SessionTests.swift](../Tests/ArribaCoreTests/SessionTests.swift) replayed
+the same input over all three simulated methods. Tests covered removal
+before open, late open and read results, repeated close, read cancellation,
+overflow and recovery. Five valid reports over two simulated seconds produced
+2.5 reports/s. Invalid input did not count. Reset cleared both state and rate.
+See the combined P3/P4 coverage below.
+
 ## P4 · Connect the USB Compact
 
-- [ ] **P4.1** In `ArribaCore/HID/`, implement `HIDDiscovery.swift` with
+- [x] **P4.1** In `ArribaCore/HID/`, implement `HIDDiscovery.swift` with
   IOKit matching for the device definition, initial enumeration and arrival
   and removal events. Deduplicate matches. Test selection with unrelated
   devices, two candidates and a receiver without an available controller.
-- [ ] **P4.2** Implement `HIDConnection.swift`. Keep registration, storage and
+- [x] **P4.2** Implement `HIDConnection.swift`. Keep registration, storage and
   teardown on the owning execution context. Open without exclusive access.
   Retain callback storage until callbacks have ceased, copy reports before
   returning and ensure close resumes any pending read exactly once.
   Inject system calls so tests exercise the production callback, ownership
   and error paths even when no device is connected.
-- [ ] **P4.3** Add a Debug-only, opt-in diagnostic view or test harness that
+- [x] **P4.3** Add a Debug-only, opt-in diagnostic view or test harness that
   shows timestamp, reported ID, byte count, payload and decoded fields for
   the selected device. Limit capture duration and keep data in memory. Test
   denied, busy, unsupported and removed cases via injected errors.
-- [ ] **P4.4** Run [H1](#h1--identify-reports-and-controls) with the user.
+- [x] **P4.4** Run [H1](#h1--identify-reports-and-controls) with the user.
   Compare actual callback bytes against the descriptor. Verify whether the
   ID is present in the buffer for each report type. Normalize at the adapter
   boundary. Resolve any discrepancy with a failing fixture before changing code.
-- [ ] **P4.5** Add minimal sanitized examples of verified input to the suite.
+- [x] **P4.5** Add minimal sanitized examples of verified input to the suite.
   Record device, connection mode, direction signs and button numbering.
   Keep serial numbers, local paths and raw diagnostic dumps out of fixtures.
 
@@ -204,6 +212,25 @@ close is safe, suspended readers finish and no test depends on physical input.
 Each physical control produces the expected report and the recorded samples
 replay identically. Record any actual system prompt and its effect. If H1 must
 wait, continue P5 with simulated input and leave hardware support unverified.
+
+**P4 verification · 2026-12-29 · 0.4.0 build 3.** H1 passed on a USB Compact
+with macOS 15.8.6. See the [hardware record](#h1-results). The production
+discovery check opened the connected controller, cleared the session on
+removal and reopened it automatically on attachment. A final startup and
+stop check reported USB, then returned to waiting. Debug launched as an
+accessory and quit. Both supplied template images loaded at 18 × 18 points.
+The Release bundle passed strict signature verification. H4 remains open.
+
+All 31 automated tests passed with no skips. Xcode 26.3, Swift 6.2.4 and
+XcodeGen 2.49.1 produced the local report
+`.build/Coverage/81c30449bbde-ti1szwhp/summary.json`.
+All nine gate checks passed. The partial control hit 18/32 outcomes and
+the full control hit 32/32, including normal and throwing reads.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 54/54 | 15/15 | 19/19 | 4/4 |
+| ArribaCore | 405/405 | 73/73 | 179/179 | 103/103 |
 
 ## P5 · Deliver the numeric monitor
 
@@ -316,6 +343,28 @@ If a control appears reversed, first compare the callback bytes with the
 decoded counts. If the device stops reporting before neutral, preserve the
 evidence and investigate. Do not mask the behavior with a guessed timeout.
 
+#### H1 results
+
+2026-12-29 · 0.4.0 build 3 · macOS 15.8.6 · SpaceMouse Compact over USB.
+The [standalone diagnostic](../Tests/Hardware/main.swift) observed the
+expected ID prefix and length on all three input reports. Opening the
+device succeeded without a reported prompt or permission change.
+
+| Check | Result | Observation |
+| --- | --- | --- |
+| H1.1 | Pass | No reports in five seconds at rest. IDs 1 and 2 had seven bytes each and ID 3 had three, including the prefix. |
+| H1.2 | Pass | X left −332, right +268. Y away −283, toward +278. Z lift −334, down +350. |
+| H1.3 | Pass | Rx forward −346, back +135. Ry left +350, right −350. Rz clockwise from above +302, counterclockwise −313. |
+| H1.4 | Pass | Left used bit 0, right bit 1. Both → right only → neither gave masks 3 → 2 → 0. Padding was zero. |
+| H1.5 | Pass | Left remained pressed during combined translation and twist. Release returned all fields to neutral. |
+
+The counts are samples, not calibration limits. Some gestures moved several
+axes. [ObservedCompactTests.swift](../Tests/ArribaCoreTests/ObservedCompactTests.swift)
+replays selected frames and checks field preservation and partial releases.
+The operator also saw cursor movement. Neither reader generates pointer
+events. The cause remains unverified. Check pointer behavior with Arriba3D
+closed and open during the later interaction checks.
+
 ### H2 · Validate the monitor
 
 - **H2.1** Repeat H1.2–H1.5 with the numeric and 3D displays visible. Confirm direction,
@@ -359,9 +408,9 @@ name or hardware record when verified.
 | Requirements | Implementation | Evidence required | Result |
 | --- | --- | --- | --- |
 | R01 | P1, P5 | Window and menu smoke tests, H4 | Pending |
-| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | Pending |
-| R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Pending |
-| R10 | P3, P5 | Clock tests and live rate display | Pending |
+| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 and H3 pending. |
+| R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Passed in P2–P4, including `burstAndRecovery` and `capturedMovementAndPartialRelease`. |
+| R10 | P3, P5 | Clock tests and live rate display | Clock and replay tests passed. Display pending. |
 | R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | Pending |
 | R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pending |
 | R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Pending |

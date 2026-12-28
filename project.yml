@@ -8,8 +8,9 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     GENERATE_INFOPLIST_FILE: YES
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "3"
+    ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
 targets:
@@ -60,6 +61,8 @@ schemes:
         Arriba3D: all
     test:
       gatherCoverageData: true
+      environmentVariables:
+        ARRIBA_SIMULATED: "1"
       targets:
         - ArribaCoreTests
         - Arriba3DTests

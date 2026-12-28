@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.4.0, 00:41:34 CET, read the USB SpaceMouse Compact)
+
+- added a single session owner, bounded report queue, monotonic rate counter and nonexclusive IOKit discovery
+- verified USB framing, all six axis signs, button positions and reconnect behavior on the Compact
+- wired menu status, Reconnect and the supplied PDF templates to the session lifecycle
+- added hardware-independent lifecycle and callback tests, a separate diagnostic and branch checks for throwing reads
+- rationale: handle removal and stale input safely before presenting raw values and keep future transports independent
+- version bump: 0.3.0 to 0.4.0 (MINOR for live USB input, build 3)
+
 ### 2026-12-29 (v0.3.0, 00:19:13 CET, decode Compact input reports)
 
 - added the connection contracts, Compact device definition and stateful six-axis and button decoder

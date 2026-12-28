@@ -6,7 +6,7 @@ enum CompactDeviceDefinition {
     static let usage = 0x08
     static let axisRange: ClosedRange<Int32> = -350 ... 350
     static let buttonNumbers = 1 ... 2
-    // HID usages indexed by the two-bit mask. Assign physical names after H1.
+    // HID usages indexed by the two-bit mask. H1 confirmed 1 is left and 2 is right.
     static let buttonStates: [Set<Int>] = [[], [1], [2], [1, 2]]
 
     static func matches(vendorID: Int, productID: Int, usagePage: Int, usage: Int) -> Bool {

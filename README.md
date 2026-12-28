@@ -1,10 +1,14 @@
 # Arriba3D
 
 Arriba3D is a native macOS menu bar app for 3Dconnexion SpaceMouse devices.
-The menu shows a fixed waiting message and **Quit Arriba3D**. ArribaCore
-decodes synthetic Compact reports for all six axes and buttons 1 and 2.
-Device discovery, USB input and the live monitor are planned. The app does
-not access a controller or request input permissions.
+It reads all six axes and both buttons on one USB SpaceMouse Compact.
+The menu shows connection status, **Reconnect** and **Quit Arriba3D**.
+The numeric monitor and 3D view are planned. Wireless connections are
+currently simulated in tests only.
+
+Arriba3D opens the Compact without exclusive access and sends no mouse,
+keyboard or device output. Other software can still respond to the same
+input. The hardware check required no permission changes on the test Mac.
 
 ## Build and run
 
@@ -17,7 +21,10 @@ Swift 6.2.4 and XcodeGen 2.49.1. No external runtime packages are required.
 open .build/Products/Debug/Arriba3D.app
 ```
 
-Look in the menu bar for the movement icon. The app has no Dock window.
+The menu bar shows an outlined Compact while waiting and a filled Compact
+when connected. Plugging in the device automatically starts a session.
+Unplugging clears the current input. Choose **Reconnect** to retry after an
+error. The app has no Dock window.
 Edit [project.yml](project.yml) to change targets or settings. The wrapper
 regenerates the Xcode project. You can also run `xcodegen generate` and open
 `Arriba3D.xcodeproj` in Xcode.
@@ -32,6 +39,23 @@ regenerates the Xcode project. You can also run `xcodegen generate` and open
 Debug and tests work without distribution credentials or hardware. Use a
 logged-in macOS session for the hosted tests. Run `xcrun swift-format lint
 --strict -r Arriba3D ArribaCore Tests Tools` to check Swift formatting.
+
+## Optional hardware check
+
+With exactly one USB Compact attached, run this from the repository root
+to inspect timestamped reports and decoded values in Terminal. It stops
+after three minutes. The diagnostic writes no capture files and is excluded
+from the app and automated test scheme.
+
+```sh
+mkdir -p .build
+xcrun swiftc -swift-version 6 -module-cache-path .build/ModuleCache \
+  ArribaCore/*.swift ArribaCore/HID/*.swift Tests/Hardware/*.swift \
+  -o .build/CompactCheck
+.build/CompactCheck
+```
+
+See the [verified axis and button mapping](Docs/Software%20Specification.md#4-device-and-report-contract).
 
 ## Coverage
 
@@ -54,7 +78,8 @@ separately. Missing executable sources fail the gate.
 
 The branch visitor covers the current switch cases and fixtures for Boolean
 conditions, optional binding and fallback, short-circuit operands, ternaries
-and loops. It is specific to the Swift syntax qualified by the project.
+and loops. It also checks return and throw outcomes for a single throwing
+call in a `do` block with an unconditional `catch`.
 Review new decision forms against the inventory and extend the visitor and
 control fixtures before relying on them. Unsupported constructs such as
 pattern conditions, grouped switch cases and conditional compilation block

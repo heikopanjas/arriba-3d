@@ -24,5 +24,10 @@ func exercise(_ enabled: Bool, _ optional: Int?) -> Int {
     if enabled == true && optional != nil { count += 1 }
     if enabled == true || optional != nil { count += 1 }
     guard let optional else { return count }
-    return count + optional
+    do {
+        return try checkedSum(count, optional, enabled)
+    }
+    catch {
+        return count
+    }
 }

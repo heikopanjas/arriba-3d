@@ -1,6 +1,6 @@
 # Arriba3D software specification
 
-**First milestone** · 0.2.0 live monitor · **Status** · Planned · **Date** · 2026-12-28
+**First milestone** · 0.2.0 live monitor · **Status** · USB input verified, display pending · **Date** · 2026-12-29
 
 [Implementation plan](Implementation%20Plan.md) · [Hardware checks](Implementation%20Plan.md#hardware-checks) · [Project conventions](../AGENTS.md)
 
@@ -23,8 +23,9 @@ Arriba3D. No action reaches the frontmost application.
 
 P1 established the app shell, framework, automated tests and coverage runner.
 P2 verified the Compact decoder with synthetic reports and raw button numbers.
-The menu's waiting label is static until device discovery is implemented.
-The live monitor and its hardware checks remain open.
+P3 and P4 added session management and USB input in 0.4.0 build 3. The
+menu reports the model, method and connection status. H1 verified the
+wired Compact. The numeric monitor, 3D view and checks H2–H4 remain open.
 
 **Planning assumptions.** The proposed baseline is macOS 15, with a 3D cap
 in the first milestone. The 60 Hz publication limit and 50 ms latency target
@@ -46,7 +47,7 @@ version separately as implementation changes land.
 
 ### Monitor layout
 
-Illustrative values only. The physical button labels depend on the hardware check.
+Illustrative values. H1 confirmed the left and right button labels.
 
 ```text
 SpaceMouse Compact                         USB · Connected
@@ -136,8 +137,8 @@ Neither replaces the [automated coverage gate](Implementation%20Plan.md#automate
 ## 4. Device and report contract
 
 The attached Compact's USB HID descriptor was inspected on 2026-12-28.
-The following describes that interface. Callback framing, resting behavior,
-physical direction and button labels still require live measurements.
+The [H1 hardware check](Implementation%20Plan.md#h1--identify-reports-and-controls)
+on 2026-12-29 verified callback framing, idle behavior and physical controls.
 
 | Property | Observed value |
 | --- | --- |
@@ -156,6 +157,24 @@ equal the ID, so byte equality alone cannot determine whether a prefix is presen
 | `0x02` | 6 bytes | Three little-endian signed 16-bit integers for Rx, Ry, Rz. |
 | `0x03` | 2 bytes | Buttons 1 and 2 occupy bits 0 and 1 of the first byte. Ignore 14 padding bits. |
 | `0x04` | Output | LED control. Never send this report from the monitor. |
+
+For the USB Compact each callback supplied the ID separately and again as the
+first byte. Require 7 bytes for translation or rotation and 3 for buttons,
+check the prefix and strip exactly one byte. Reject short reports. The cap
+was silent during the five-second idle check and reported neutral on release.
+
+| Raw axis | Negative | Positive |
+| --- | --- | --- |
+| X | Slide left | Slide right |
+| Y | Slide away | Slide toward the operator |
+| Z | Lift | Press down |
+| Rx | Tilt forward | Tilt back |
+| Ry | Tilt right | Tilt left |
+| Rz | Twist counterclockwise from above | Twist clockwise from above |
+
+Button 1 is left and button 2 is right. The first payload byte changed from
+`03` to `02` to `00` when releasing left first, then right. Some motions
+excite several axes. Keep all raw fields intact for the display.
 
 ### Worked decoder example
 
@@ -209,7 +228,7 @@ snapshots. Deliver lifecycle changes promptly even when rendering is paused.
 status and display metadata. It never interprets report IDs. For visual travel,
 scale each signed axis relative to its logical range, then map to a bounded
 translation or angle. Use a fixed transform order and recompute from rest on
-every update. Document the physical orientation after the guided test.
+every update. Use the measured signs in section 4.
 
 ### Connection states
 
@@ -220,7 +239,7 @@ every update. Document the physical orientation after the guided test.
 | Connected | Publish neutral state immediately. Process valid reports. Silence by itself causes no transition. |
 | Unsupported device | Leave it unopened. If a recognized model has an unverified layout, explain that the layout is unsupported. |
 | Denied or busy | Display the specific failure and a retry action. Suggest closing a competing app only when the error indicates contention. |
-| Removal or read failure | Invalidate the generation and reset input and rate before awaiting close. Resume discovery on removal. Expose Retry on failure without a tight reopen loop. |
+| Removal or read failure | Invalidate the generation and reset input and rate before closing synchronously on the main run loop. Resume discovery on removal. Expose Retry on failure without a tight reopen loop. |
 | Sleep and wake | Stop the session before sleep. Rescan on wake and open with a new generation. |
 | Quit | Stop discovery, cancel reads, close the endpoint and stop all publishing. |
 

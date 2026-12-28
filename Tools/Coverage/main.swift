@@ -11,6 +11,9 @@ func fail(_ reason: String) -> Never {
 // LLVM may omit pure type declarations. Reject bodies, initializers, default
 // arguments, macros and anything outside the small set of known declarations.
 func containsImplementation(_ node: Syntax) -> Bool {
+    if let attribute = node.as(AttributeSyntax.self), attribute.trimmedDescription == "@MainActor" {
+        return false
+    }
     if node.as(ExprSyntax.self) != nil || node.is(CodeBlockSyntax.self) || node.is(AttributeSyntax.self) {
         return true
     }

@@ -7,6 +7,19 @@ struct ConnectionStatusTests {
     }
 
     @Test func connectedModelIsIdentified() -> Void {
-        #expect(ConnectionStatus.connected(model: "SpaceMouse Compact").title == "SpaceMouse Compact connected")
+        for (method, label) in [(ConnectionMethod.cable, "USB"), (.receiver, "Receiver"), (.bluetooth, "Bluetooth")] {
+            #expect(ConnectionStatus.connected(model: "SpaceMouse Compact", method: method).title == "SpaceMouse Compact · \(label) · Connected")
+        }
+    }
+}
+
+extension ConnectionStatusTests {
+    @Test func statusMessages() -> Void {
+        #expect(ConnectionStatus.opening.title == "Opening SpaceMouse")
+        #expect(ConnectionStatus.waiting.isConnected == false)
+        #expect(ConnectionStatus.connected(model: "Compact", method: .cable).isConnected == true)
+        for failure in ConnectionFailure.allCases {
+            #expect(ConnectionStatus.failed(failure).title == failure.message)
+        }
     }
 }
