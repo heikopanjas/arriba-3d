@@ -4,7 +4,7 @@
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P5.1.** P1 through P4 are verified. Work in phase order
+**Next step · P6.1.** P1 through P5 are verified. Work in phase order
 unless a dependency below allows otherwise. Each checkbox can be assigned by
 its ID. Mark it done after verification and record the result or link to the
 test. Keep failed or untested checks open. No step requires an automatic commit.
@@ -234,17 +234,17 @@ the full control hit 32/32, including normal and throwing reads.
 
 ## P5 · Deliver the numeric monitor
 
-- [ ] **P5.1** Test presentation with injected snapshots in `MonitorPresentationTests.swift`.
+- [x] **P5.1** Test presentation with injected snapshots in `MonitorPresentationTests.swift`.
   Cover state labels, raw signs, scale saturation, neutral clearing, button
   combinations, hidden views and the latest snapshot on reopen. Keep the
   testable calculations in `ArribaCore`, independent of a running app.
-- [ ] **P5.2** Implement a main-actor `MonitorModel.swift` in the app with
+- [x] **P5.2** Implement a main-actor `MonitorModel.swift` in the app with
   one subscription. Publish motion at most 60 times a second when visible.
   Update connection status separately. Stop refresh work while hidden.
-- [ ] **P5.3** Wire `Arriba3DApp.swift` to a SwiftUI `MenuBarExtra`, a single
+- [x] **P5.3** Wire `Arriba3DApp.swift` to a SwiftUI `MenuBarExtra`, a single
   monitor window and Quit. Start discovery once, focus the existing window
   on repeated opens and tear down the session on termination.
-- [ ] **P5.4** Implement `MonitorView.swift` and reusable `AxisRow.swift`.
+- [x] **P5.4** Implement `MonitorView.swift` and reusable `AxisRow.swift`.
   Show status and recovery actions, grouped raw counts and bars, two text
   button states, device name, method and measured report rate. Use fixed-width
   digits to avoid layout jumps. Verify waiting and error layouts with fixtures.
@@ -252,6 +252,31 @@ the full control hit 32/32, including normal and throwing reads.
 **Exit check.** Compare live output to H1. Closing and reopening the window
 neither restarts discovery nor replays a backlog. Verify the numeric portion
 of H2 now or together with the 3D view after P6.
+
+**P5 verification · 2026-12-29 · 0.5.0 build 4.** All 39 tests passed
+without skips. [MonitorPresentationTests.swift](../Tests/ArribaCoreTests/MonitorPresentationTests.swift)
+checks the signed bounds, scale, button combinations and neutral state.
+[MonitorTests.swift](../Tests/Arriba3DTests/MonitorTests.swift) covers
+window reuse, suspended sampling, partial release while hidden and immediate
+reopening on the latest sample. At 1,000 simulated ticks per second, the
+model published at most 60 motion updates and skipped unchanged snapshots.
+Debug launched and quit as a menu bar app. Release passed signature checks.
+
+The USB check used the Debug framework and the production monitor window on
+macOS 15.8.6. Both signs appeared on each axis, with readings within H1's
+descriptor range. The monitor displayed all four button combinations. Its
+peak measured input rate was about 125 reports/s. The temporary check needed
+a separate quit after its timer stopped. The final neutral sample was not
+recorded. Repeat directional and release checks alongside the 3D view in H2.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 360/360 | 53/53 | 77/77 | 30/30 |
+| ArribaCore | 424/424 | 77/77 | 189/189 | 109/109 |
+
+Xcode 26.3, Swift 6.2.4 and XcodeGen 2.49.1 produced
+`.build/Coverage/f14b66a93bb7-b9r2oaal/summary.json`. All nine gate checks
+passed. The branch controls measured 18/32 and 32/32 outcomes.
 
 ## P6 · Add the 3D cap
 
@@ -407,11 +432,11 @@ name or hardware record when verified.
 
 | Requirements | Implementation | Evidence required | Result |
 | --- | --- | --- | --- |
-| R01 | P1, P5 | Window and menu smoke tests, H4 | Pending |
-| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 and H3 pending. |
+| R01 | P1, P5 | Window and menu smoke tests, H4 | P5 window tests passed. H4 pending. |
+| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 menu and window tests passed. H3 pending. |
 | R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Passed in P2–P4, including `burstAndRecovery` and `capturedMovementAndPartialRelease`. |
-| R10 | P3, P5 | Clock tests and live rate display | Clock and replay tests passed. Display pending. |
-| R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | Pending |
+| R10 | P3, P5 | Clock tests and live rate display | Passed in P3 and P5 with clock tests and live USB rate display. |
+| R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | P5 presentation tests passed. Accessibility review and H2 pending. |
 | R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pending |
 | R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Pending |
 | R17–R18 | P3, P4, P7 | Safety review, cancellation, retained resources, H3 and H4 | Pending |

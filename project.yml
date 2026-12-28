@@ -8,8 +8,8 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     GENERATE_INFOPLIST_FILE: YES
-    MARKETING_VERSION: "0.4.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: "4"
     ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -46,7 +46,7 @@ targets:
   Arriba3DTests:
     type: bundle.unit-test
     platform: macOS
-    sources: [Tests/Arriba3DTests]
+    sources: [Tests/Arriba3DTests, Tests/ArribaCoreTests/SimulatedConnection.swift]
     dependencies:
       - target: Arriba3D
       - target: ArribaCore

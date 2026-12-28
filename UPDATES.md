@@ -4,6 +4,14 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.5.0, 00:51:16 CET, display live SpaceMouse readings)
+
+- added Show Monitor with six centered bars, signed counts, button states and measured reports per second
+- reused one window and sampled complete snapshots only while visible and connected
+- tested range limits, simulated reports during occlusion, reopening and immediate clearing on disconnect
+- rationale: show the latest input without replaying old motion or driving rendering from every USB report
+- version bump: 0.4.0 to 0.5.0 (MINOR for the numeric monitor, build 4)
+
 ### 2026-12-29 (v0.4.0, 00:41:34 CET, read the USB SpaceMouse Compact)
 
 - added a single session owner, bounded report queue, monotonic rate counter and nonexclusive IOKit discovery

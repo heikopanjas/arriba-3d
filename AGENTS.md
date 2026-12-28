@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 00:41:34 CET
+**Last updated:** 2026-12-29 00:51:16 CET
 
 <!-- {preamble} -->
 
@@ -34,7 +34,7 @@ with adjustable sensitivity, dead zones and response curves.
 - **Build:** XcodeGen. Define targets, schemes and build settings in the root `project.yml`. Run `xcodegen generate` before building or testing with `xcodebuild`. Treat `Arriba3D.xcodeproj` as generated output.
 - **App bundle ID:** `com.panjas.arriba3d`
 - **Release signing:** For Developer ID distribution, use team `8J2G689FCZ`, identity `Developer ID Application` and profile specifier `Arriba 3D macOS` on the app target only. Keep the profile local and independent of Debug builds and tests.
-- **Interface:** SwiftUI with `MenuBarExtra`
+- **Interface:** SwiftUI with `MenuBarExtra` and one AppKit window hosting the SwiftUI monitor
 - **Device input:** IOKit HID behind a read-only Swift connection interface, starting with USB
 - **Planned outputs:** Core Graphics for scroll and keyboard events, Core MIDI for MIDI messages
 - **Version Control:** Git
@@ -115,6 +115,8 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 - Run `./build.sh debug`, `test`, `coverage` or `release` from the repository root. Products, generated coverage evidence and intermediate files stay under `.build/`. Keep generated Xcode projects and signing assets out of Git.
 - Keep raw axis values and button states available to the monitor. Apply dead zones, sensitivity and response curves only when mapping input to actions.
 - Keep HID processing independent of SwiftUI refreshes. Publish the latest state on the main actor and clear it on disconnect.
+- Keep presentation calculations in `ArribaCore/MonitorPresentation.swift` and `MonitorAxis.swift`. Clamp bar travel only. Use one complete sample for every control.
+- Own a single reusable `MonitorWindow` in the app delegate. Share one status subscription with the menu. Limit motion updates in `MonitorModel` to 60 per second, skip unchanged frames and suspend the timer when hidden or disconnected. Opening the monitor must never restart discovery.
 
 ### SpaceMouse connection design
 

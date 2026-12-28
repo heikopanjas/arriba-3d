@@ -25,6 +25,11 @@ public final class SpaceMouseSession: ObservableObject {
         self.rate = rate
     }
 
+    /// Sample the current session without consuming or replaying input reports.
+    public func presentation() -> MonitorPresentation {
+        return MonitorPresentation(status: self.status, state: self.state, rate: self.rate.sample())
+    }
+
     func update(_ available: [UInt64: Open]) -> Void {
         self.candidates = available
         if let selected = self.selected, available[selected] != nil { return }

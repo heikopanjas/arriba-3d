@@ -5,9 +5,11 @@ import Combine
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var status = ConnectionStatus.waiting
+    private let monitor: MonitorModel
+    private(set) lazy var monitorWindow = MonitorWindow(model: self.monitor, retry: self.restart)
     private let session: SpaceMouseSession
     private let discovery: HIDDiscovery
-    private let enabled: Bool
+    private let restart: @MainActor () -> Void
     private let center = NSWorkspace.shared.notificationCenter
 
     override convenience init() {
@@ -16,23 +18,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     init(session: SpaceMouseSession, discovery: HIDDiscovery, enabled: Bool) {
+        self.monitor = MonitorModel(sample: session.presentation)
         self.session = session
         self.discovery = discovery
-        self.enabled = enabled
+        self.restart = {
+            if enabled == true {
+                discovery.start()
+            }
+        }
         super.init()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) -> Void {
-        self.session.$status.assign(to: &self.$status)
+        self.session.$status.handleEvents(receiveOutput: self.monitor.transition).assign(to: &self.$status)
         self.center.addObserver(self, selector: #selector(self.sleep), name: NSWorkspace.willSleepNotification, object: nil)
         self.center.addObserver(self, selector: #selector(self.wake), name: NSWorkspace.didWakeNotification, object: nil)
         self.wake()
     }
 
+    func showMonitor() -> Void {
+        self.monitorWindow.show()
+    }
+
     @objc func wake() -> Void {
-        if self.enabled == true {
-            self.discovery.start()
-        }
+        self.restart()
     }
 
     @objc func sleep() -> Void {
@@ -41,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     func applicationWillTerminate(_ notification: Notification) -> Void {
         self.center.removeObserver(self)
+        self.monitor.setVisible(false)
         self.sleep()
     }
 }

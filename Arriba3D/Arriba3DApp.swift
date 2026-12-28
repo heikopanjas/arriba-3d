@@ -7,7 +7,7 @@ struct Arriba3DApp: App {
 
     var body: some Scene {
         MenuBarExtra("Arriba3D", image: self.delegate.status.iconName) {
-            StatusMenu(status: self.delegate.status, application: NSApplication.shared, retry: self.delegate.wake)
+            StatusMenu(status: self.delegate.status, application: NSApplication.shared, showMonitor: self.delegate.showMonitor, retry: self.delegate.wake)
         }
     }
 }

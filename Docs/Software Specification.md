@@ -1,6 +1,6 @@
 # Arriba3D software specification
 
-**First milestone** · 0.2.0 live monitor · **Status** · USB input verified, display pending · **Date** · 2026-12-29
+**First milestone** · 0.2.0 live monitor · **Status** · Numeric monitor implemented, 3D view pending · **Date** · 2026-12-29
 
 [Implementation plan](Implementation%20Plan.md) · [Hardware checks](Implementation%20Plan.md#hardware-checks) · [Project conventions](../AGENTS.md)
 
@@ -25,7 +25,9 @@ P1 established the app shell, framework, automated tests and coverage runner.
 P2 verified the Compact decoder with synthetic reports and raw button numbers.
 P3 and P4 added session management and USB input in 0.4.0 build 3. The
 menu reports the model, method and connection status. H1 verified the
-wired Compact. The numeric monitor, 3D view and checks H2–H4 remain open.
+wired Compact. P5 added the numeric monitor in 0.5.0 build 4. It displays the
+latest complete sample in a reusable window. The 3D view, combined H2
+verification and checks H3–H4 remain open.
 
 **Planning assumptions.** The proposed baseline is macOS 15, with a 3D cap
 in the first milestone. The 60 Hz publication limit and 50 ms latency target
@@ -225,8 +227,15 @@ one sequential reader per active endpoint. Coalesce only complete display
 snapshots. Deliver lifecycle changes promptly even when rendering is paused.
 
 **Arriba3D** owns the menu, window and presentation. It consumes snapshots,
-status and display metadata. It never interprets report IDs. For visual travel,
-scale each signed axis relative to its logical range, then map to a bounded
+status and display metadata. It never interprets report IDs. A single status
+subscription drives the menu and clears the monitor on connection changes.
+While connected and visible, a main-run-loop timer samples the latest state.
+A monotonic check limits motion updates to 60 per second. Unchanged samples
+cause no publication. Closing or fully covering the window stops the timer
+and leaves discovery and decoding active. Reopening samples immediately.
+
+For visual travel, scale each signed axis relative to its logical range,
+then map to a bounded
 translation or angle. Use a fixed transform order and recompute from rest on
 every update. Use the measured signs in section 4.
 

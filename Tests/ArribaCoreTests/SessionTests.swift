@@ -28,7 +28,10 @@ struct SessionTests {
         }
         #expect(session.accepted == 5)
         time += 2
-        #expect(session.rate.sample() == 2.5)
+        let frame = session.presentation()
+        #expect(frame.rate == 2.5)
+        #expect(frame.translation == SIMD3(1, -1, 350))
+        #expect(frame.rotation == SIMD3(-350, 0, 2))
         let reader = try #require(session.reader)
         session.stop()
         #expect(source.closed == 1)
