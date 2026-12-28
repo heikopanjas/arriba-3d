@@ -1,9 +1,10 @@
 # Arriba3D
 
 Arriba3D is a native macOS menu bar app for 3Dconnexion SpaceMouse devices.
-The current build is the P1 shell. Its menu shows a fixed waiting message and
-**Quit Arriba3D**. Device discovery, USB input and the live monitor are planned.
-The shell does not access a controller or request input permissions.
+The menu shows a fixed waiting message and **Quit Arriba3D**. ArribaCore
+decodes synthetic Compact reports for all six axes and buttons 1 and 2.
+Device discovery, USB input and the live monitor are planned. The app does
+not access a controller or request input permissions.
 
 ## Build and run
 
@@ -45,6 +46,11 @@ decision. A separate SwiftSyntax pass instruments a disposable copy of each
 production source, then runs the same tests and records observed outcomes.
 The runner checks partial and complete fixtures before measuring the app.
 The shipping app contains no probes.
+
+The runner checks Xcode's Swift compiler file lists against the source
+inventory. If LLVM omits a compiled file, SwiftSyntax must confirm that it
+contains only declarations and no decisions. The report lists these files
+separately. Missing executable sources fail the gate.
 
 The branch visitor covers the current switch cases and fixtures for Boolean
 conditions, optional binding and fallback, short-circuit operands, ternaries

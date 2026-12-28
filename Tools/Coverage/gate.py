@@ -12,11 +12,17 @@ def validate(expected, reports, audit, revision):
         report = reports.get(name, {})
         if report.get("revision") != revision:
             failures.append(f"{name}: stale or missing coverage")
-        if not sources or set(report.get("files", [])) != set(sources):
+        mapped = set(report.get("files", []))
+        declarations = set(report.get("declarations", []))
+        if not sources or set(report.get("compiled", [])) != set(sources):
+            failures.append(f"{name}: compiled source inventory mismatch")
+        if mapped & declarations or (mapped | declarations) != set(sources):
             failures.append(f"{name}: missing or unexpected source files")
         decisions = audit.get(name, {})
         if set(decisions) != set(sources):
             failures.append(f"{name}: incomplete decision inventory")
+        if any(decisions.get(path) != 0 for path in declarations):
+            failures.append(f"{name}: decision in declaration-only source")
         for metric in METRICS:
             counts = report.get(metric, {})
             total, hit = counts.get("count"), counts.get("covered")

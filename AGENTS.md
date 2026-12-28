@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 00:15:06 CET
+**Last updated:** 2026-12-29 00:19:13 CET
 
 <!-- {preamble} -->
 
@@ -130,7 +130,7 @@ on USB, so a USB transport alone cannot identify the attached controller.
 | Decoder | Validate report IDs and sizes, merge partial updates and return complete raw snapshots for one session. |
 | Session | Own the active connection and decoder. Publish device details, connection status and snapshots to the monitor. |
 
-Use the following Swift contract inside the `ArribaCore` target. Each call to `read()`
+The following Swift contracts live in `ArribaCore/`. Each call to `read()`
 returns one report, returns `nil` on removal or throws on failure. The payload
 excludes the report ID. A single task reads sequentially. Closing is idempotent
 and must unblock a pending read, including on task cancellation.
@@ -169,6 +169,10 @@ protocol SpaceMouseDecoder {
   Its translation, rotation and button reports update separate fields. Preserve
   the others. Reject malformed or unknown reports without changing state.
   Keep axis ranges and button numbering in the device definition.
+- The Compact decoder matches the report ID and exact payload length together.
+  Supply six bytes for ID 1 or 2 and two bytes for ID 3, excluding the ID.
+  Preserve signed counts outside the advertised range. Keep buttons numbered
+  1 and 2 until H1 confirms their physical positions.
 - Allocate a fresh session ID and neutral decoder on each open. Keep one active
   session for the monitor. Invalidate its ID and reset input before awaiting
   cleanup on removal, read failure, cancellation or switching endpoints.
@@ -214,6 +218,8 @@ checks LLVM counts on the original code and measures branch outcomes on a
 separate SwiftSyntax-instrumented copy. Review the decision inventory against
 source changes. Qualify new branch forms in `Tests/Coverage/` before using
 them in production. Keep probes out of normal builds.
+Verify all sources against the compiler file lists. A compiled source absent
+from LLVM must pass the declaration-only syntax check and have zero decisions.
 
 Use Swift Testing for automated tests. Keep the default suite runnable without
 a connected SpaceMouse or permission to control other apps.

@@ -10,7 +10,7 @@ class GateTests(unittest.TestCase):
         self.audit = {"App": {"App.swift": 0}, "Core": {"Core.swift": 2}}
         self.report = {}
         for target in self.files:
-            entry = {"revision": "new", "files": self.files[target]}
+            entry = {"revision": "new", "files": self.files[target], "compiled": self.files[target]}
             for metric in METRICS:
                 count = 0 if metric == "branches" and target == "App" else 2
                 entry[metric] = {"covered": count, "count": count}
@@ -45,6 +45,18 @@ class GateTests(unittest.TestCase):
 
     def test_missing_file(self):
         self.report["App"]["files"] = []
+        self.assertTrue(self.check(self.report))
+
+    def test_declaration_still_requires_compilation_and_audit(self):
+        self.files["Core"] = ["Core.swift", "Interface.swift"]
+        report = self.report["Core"]
+        report["declarations"] = ["Interface.swift"]
+        self.audit["Core"]["Interface.swift"] = 0
+        self.assertTrue(self.check(self.report))
+        report["compiled"] = self.files["Core"]
+        self.assertEqual(self.check(self.report), [])
+        self.audit["Core"]["Interface.swift"] = 1
+        self.audit["Core"]["Core.swift"] = 1
         self.assertTrue(self.check(self.report))
 
     def test_old_profile(self):

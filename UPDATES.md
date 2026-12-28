@@ -4,6 +4,14 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.3.0, 00:19:13 CET, decode Compact input reports)
+
+- added the connection contracts, Compact device definition and stateful six-axis and button decoder
+- tested interleaved reports, signed extremes, invalid lengths, padding and independent sessions
+- reconciled LLVM coverage with compiler file lists and syntax checks for declaration-only files
+- rationale: verify raw device behavior before live integration and distinguish empty declarations from missing executable coverage
+- version bump: 0.2.0 to 0.3.0 (MINOR for Compact decoding, build 2)
+
 ### 2026-12-29 (v0.2.0, 00:15:06 CET, track slopctl files)
 
 - added the installed project skills and their slopctl tracker to version control

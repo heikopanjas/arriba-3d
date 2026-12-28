@@ -4,7 +4,7 @@
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P2.1.** P1 is verified for the shell. Work in phase order
+**Next step · P3.1.** P1 and P2 are verified. Work in phase order
 unless a dependency below allows otherwise. Each checkbox can be assigned by
 its ID. Mark it done after verification and record the result or link to the
 test. Keep failed or untested checks open. No step requires an automatic commit.
@@ -116,18 +116,18 @@ xcodebuild -project Arriba3D.xcodeproj -scheme Arriba3D \
 
 ## P2 · Prove decoding without a device
 
-- [ ] **P2.1** Turn the [worked example](Software%20Specification.md#worked-decoder-example)
+- [x] **P2.1** Turn the [worked example](Software%20Specification.md#worked-decoder-example)
   into a parameterized Swift test plus a sequential replay test. Assert every
   intermediate state and the accepted count. Add failing cases before decoder code.
-- [ ] **P2.2** Put the [shared contracts](../AGENTS.md#spacemouse-connection-design)
+- [x] **P2.2** Put the [shared contracts](../AGENTS.md#spacemouse-connection-design)
   in `ArribaCore/`, one primary type per file. Define Compact matching, axis
   ranges and button metadata in `CompactDeviceDefinition.swift`. Leave physical
   button names unassigned until H1.
-- [ ] **P2.3** Implement `CompactReportDecoder.swift`. Validate length before
+- [x] **P2.3** Implement `CompactReportDecoder.swift`. Validate length before
   reading bytes, decode signed little-endian pairs without alignment assumptions,
   widen to the state type and replace only the reported group. Return no
   snapshot for an invalid report. Mask off button padding.
-- [ ] **P2.4** Cover zero, ±1, ±350, signed 16-bit extremes, all four button
+- [x] **P2.4** Cover zero, ±1, ±350, signed 16-bit extremes, all four button
   combinations, padding, identical repeats, unknown IDs, empty, short and
   oversized payloads. Include a payload whose first byte equals its ID.
   Test separate decoder instances and interleaved axis and button reports.
@@ -135,6 +135,21 @@ xcodebuild -project Arriba3D.xcodeproj -scheme Arriba3D \
 **Exit check.** The fixture produces five accepted reports and all six
 expected results, including an unchanged state on rejection. No
 IOKit, SwiftUI, device access or wall-clock delays are needed for these tests.
+
+**P2 verification · 2026-12-29 · 0.3.0 build 2.** All nine hostless tests
+passed. The [replay tests](../Tests/ArribaCoreTests/CompactReportDecoderTests.swift)
+checked all six snapshots and accepted five reports. A separate optimized
+check exercised all 65,536 bit patterns for each axis group and for the
+two-byte button payload. H1 still needs to verify real framing and orientation.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 18/18 | 5/5 | 5/5 | No decisions in the shell |
+| ArribaCore | 43/43 | 9/9 | 18/18 | 6/6 |
+
+Coverage digest prefix `3fc084383d94`. All 11 production files were compiled.
+Four files declared only types and protocol requirements. The gate checked
+their syntax and confirmed zero decisions. All nine gate checks passed.
 
 ## P3 · Own one connection at a time
 

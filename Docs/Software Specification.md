@@ -22,6 +22,7 @@ Arriba3D. No action reaches the frontmost application.
 | Outside the first milestone | Device configuration, LED writes, pairing, firmware updates, simultaneous control by multiple devices, a system extension, a background daemon and launch at login. |
 
 P1 established the app shell, framework, automated tests and coverage runner.
+P2 verified the Compact decoder with synthetic reports and raw button numbers.
 The menu's waiting label is static until device discovery is implemented.
 The live monitor and its hardware checks remain open.
 

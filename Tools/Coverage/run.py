@@ -94,6 +94,15 @@ def qualify(directory):
                              capture_output=True, text=True)
     require(refusal.returncode != 0 and "unsupported decision" in refusal.stderr,
             "Unqualified decision syntax must block coverage")
+    sample = directory / "Declaration.swift"
+    sample.write_text("protocol Example { func read() -> Int }\n")
+    run(tool, sample, "--declarations")
+    for code in ("struct S { let value = 42 }", "struct S { func f() {} }",
+                 "struct S { var value: Int { 42 } }", "enum E { case item(Int = 1) }"):
+        sample.write_text(code)
+        check = subprocess.run([tool, sample, "--declarations"], capture_output=True, text=True)
+        require(check.returncode != 0 and "Missing LLVM coverage" in check.stderr,
+                f"Executable source incorrectly accepted as a declaration: {code}")
     baseline = directory / "baseline"
     compile_swift(FIXTURES / fixture.name, FIXTURES / "main.swift", "-o", baseline)
     for label, args, oracle in [("partial", [], partial), ("full", ["all"], expected)]:
@@ -140,7 +149,7 @@ def suite(folder, sources, branch_tool=None):
     return audit, records, seen
 
 
-def native(folder, sources, revision, evidence):
+def native(folder, sources, revision, evidence, tool):
     profiles = list((folder / "DerivedData/Build/ProfileData").rglob("*.profraw"))
     require(profiles, "Missing test profiles")
     merged = folder / "tests.profdata"
@@ -157,8 +166,19 @@ def native(folder, sources, revision, evidence):
         data, = result["data"]
         (evidence / (name + ".json")).write_text(json.dumps(result))
         files = [str(Path(entry["filename"]).relative_to(folder)) for entry in data["files"]]
+        # Cross-check actual compiler inputs before accounting for pure interfaces.
+        inputs = list((folder / "Intermediates").rglob(name + ".SwiftFileList"))
+        require(inputs, f"{name}: no compiler file list")
+        compiled = set()
+        for manifest in inputs:
+            for path in manifest.read_text().splitlines():
+                compiled.add(str(Path(path.strip('"')).relative_to(folder)))
+        declarations = sorted(set(sources[name]) - set(files))
+        for source in declarations:
+            run(tool, folder / source, "--declarations")
         counts = {metric: data["totals"][metric] for metric in NATIVE}
-        reports[name] = {**counts, "revision": revision, "files": files}
+        reports[name] = {**counts, "revision": revision, "files": files,
+                         "compiled": sorted(compiled), "declarations": declarations}
         if any(c["covered"] != c["count"] for c in counts.values()):
             run("xcrun", "llvm-cov", "show", *args)
     return reports
@@ -175,7 +195,7 @@ def main():
         work = Path(temp)
         tool = qualify(work)
         suite(work / "native", sources)
-        reports = native(work / "native", sources, revision, evidence)
+        reports = native(work / "native", sources, revision, evidence, tool)
         audit, records, hits = suite(work / "branch", sources, tool)
         for name, report in reports.items():
             report["branches"] = {"covered": sum(k.startswith(name + "-") for k in hits),
