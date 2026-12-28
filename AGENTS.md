@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 00:12:07 CET
+**Last updated:** 2026-12-29 00:15:06 CET
 
 <!-- {preamble} -->
 
@@ -109,6 +109,7 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 
 ### Development Guidelines
 
+- Track the project skills in `.agents/` and their slopctl metadata in `.slopctl/` together. Preserve managed files as installed.
 - Follow the [software specification](Docs/Software%20Specification.md) and [implementation plan](Docs/Implementation%20Plan.md) for the read-only monitor. Use the phase and requirement IDs to track verification.
 - Use macOS 15+ and Swift 6. Keep the `Arriba3D` app, `ArribaCore` framework, hostless `ArribaCoreTests` and app-hosted `Arriba3DTests` in `project.yml`. Use its `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` for versioning.
 - Run `./build.sh debug`, `test`, `coverage` or `release` from the repository root. Products, generated coverage evidence and intermediate files stay under `.build/`. Keep generated Xcode projects and signing assets out of Git.

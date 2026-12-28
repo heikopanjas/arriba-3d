@@ -4,6 +4,12 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.2.0, 00:15:06 CET, track slopctl files)
+
+- added the installed project skills and their slopctl tracker to version control
+- rationale: keep the repository's coding instructions and installation metadata together across checkouts
+- version unchanged: project guidance only
+
 ### 2026-12-29 (v0.2.0, 00:12:07 CET, establish the menu bar shell and coverage gate)
 
 - added the XcodeGen app, shared core framework, hosted and hostless tests, local builds and release signing
