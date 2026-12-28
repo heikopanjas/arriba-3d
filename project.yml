@@ -1,0 +1,65 @@
+name: Arriba3D
+options:
+  deploymentTarget:
+    macOS: "15.0"
+  bundleIdPrefix: com.panjas
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+targets:
+  ArribaCore:
+    type: framework
+    platform: macOS
+    sources: [ArribaCore]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.panjas.arriba3d.core
+  Arriba3D:
+    type: application
+    platform: macOS
+    sources: [Arriba3D]
+    dependencies:
+      - target: ArribaCore
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.panjas.arriba3d
+        INFOPLIST_KEY_LSUIElement: YES
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: Developer ID Application
+          DEVELOPMENT_TEAM: 8J2G689FCZ
+          PROVISIONING_PROFILE_SPECIFIER: Arriba 3D macOS
+          ENABLE_HARDENED_RUNTIME: YES
+  ArribaCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/ArribaCoreTests]
+    dependencies:
+      - target: ArribaCore
+  Arriba3DTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/Arriba3DTests]
+    dependencies:
+      - target: Arriba3D
+      - target: ArribaCore
+        embed: false
+    settings:
+      TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Arriba3D.app/Contents/MacOS/Arriba3D"
+      BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Arriba3D:
+    build:
+      targets:
+        Arriba3D: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - ArribaCoreTests
+        - Arriba3DTests

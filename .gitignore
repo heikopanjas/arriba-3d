@@ -1,0 +1,15 @@
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+.build/
+build/
+*.xcresult/
+*.xcarchive/
+*.profraw
+*.profdata
+*.provisionprofile
+*.mobileprovision
+*.p12
+__pycache__/

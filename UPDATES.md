@@ -1,0 +1,65 @@
+# Recent Updates & Decisions
+
+This file is the append-only log of project decisions and notable changes, maintained by coding agents following the `recent-updates` skill. Everything below the marker line is user-owned history that slopctl never writes; `slopctl update` keeps the part above the marker current while it is unedited.
+
+<!-- {changelog} -->
+
+### 2026-12-29 (v0.2.0, 00:12:07 CET, establish the menu bar shell and coverage gate)
+
+- added the XcodeGen app, shared core framework, hosted and hostless tests, local builds and release signing
+- added an isolated SwiftSyntax branch pass alongside native LLVM coverage and verified that an omitted switch case fails the gate
+- rationale: establish a testable shell and reliable coverage evidence before integrating device input
+- version bump: 0.1.0 to 0.2.0 (MINOR for the first runnable shell and build commands, build 1)
+
+### 2026-12-29 (v0.1.0, 00:02:08 CET, require full automated coverage)
+
+- made 100% line, function, region and branch coverage separate completion requirements for every milestone and the product
+- added R21 and planned instrumentation checks in P1 after the local Swift probe emitted no branch records
+- rationale: detect coverage gaps early and prevent missing data from being counted as a pass
+- version unchanged: requirements and implementation plan only
+
+### 2026-12-28 (v0.1.0, 23:58:01 CET, specify the live monitor and plan implementation)
+
+- defined the Compact monitor requirements, report examples and scope of later features in `Docs/Software Specification.md`
+- linked eight phases to automated checks and four guided hardware checks in `Docs/Implementation Plan.md`
+- rationale: split work into independently verifiable tasks and distinguish simulated results from device evidence
+- version unchanged: planning documents only
+
+### 2026-12-28 (v0.1.0, 23:51:28 CET, record macOS signing details)
+
+- documented the app bundle ID and Developer ID distribution settings from the supplied provisioning profile
+- rationale: match the registered app identity while keeping development and tests independent of release signing
+- version unchanged: project guidance only
+
+### 2026-12-28 (v0.1.0, 23:47:03 CET, design SpaceMouse connections and select XcodeGen)
+
+- separated discovery, connection handling, report decoding and session state in the monitor design
+- defined how to reset input on disconnect and ignore callbacks after a connection switch
+- selected XcodeGen with `project.yml` as the build specification
+- rationale: keep the monitor independent of connection method and make Xcode projects reproducible
+- version unchanged: design only
+
+### 2026-12-28 (v0.1.0, 23:41:00 CET, omit the copyright year)
+
+- removed the year from the copyright notice in `LICENSE` at the author's request
+- version unchanged: notice only
+
+### 2026-12-28 (v0.1.0, 23:40 CET, adopt the MIT license)
+
+- added the MIT license to the repository root and linked it from `AGENTS.md`
+- rationale: make the project's reuse and distribution terms explicit
+- version unchanged: licensing and documentation only
+
+### 2026-12-28 (v0.1.0, define Arriba3D scope and development practices)
+
+- documented the SwiftUI menu bar app and direct IOKit HID input for the SpaceMouse Compact
+- made the six-axis and two-button monitor the first milestone, with per-app controls and MIDI planned later
+- defined review, testing and documentation practices for device input and mapped actions
+- rationale: verify hardware behavior before generating events and keep automated tests independent of the device
+- version unchanged: documentation only
+
+### 2025-10-05 (v0.1.0, initial setup)
+
+- initial AGENTS.md setup
+- established core coding standards and conventions
+- defined repository structure and governance principles
