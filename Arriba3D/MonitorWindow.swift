@@ -12,6 +12,7 @@ final class MonitorWindow: NSObject, NSWindowDelegate {
         super.init()
         self.window.title = "Arriba3D Monitor"
         self.window.styleMask = [.titled, .closable, .miniaturizable]
+        self.window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         self.window.isReleasedWhenClosed = false
         self.window.isRestorable = false
         self.window.delegate = self
@@ -22,6 +23,8 @@ final class MonitorWindow: NSObject, NSWindowDelegate {
         NSApplication.shared.activate()
         self.window.deminiaturize(nil)
         self.window.makeKeyAndOrderFront(nil)
+        // An accessory app may still be inactive while a menu bar action dismisses.
+        self.window.orderFrontRegardless()
         self.model.setVisible(true)
     }
 

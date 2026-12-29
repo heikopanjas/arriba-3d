@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 00:51:16 CET
+**Last updated:** 2026-12-29 01:06:35 CET
 
 <!-- {preamble} -->
 
@@ -116,7 +116,9 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 - Keep raw axis values and button states available to the monitor. Apply dead zones, sensitivity and response curves only when mapping input to actions.
 - Keep HID processing independent of SwiftUI refreshes. Publish the latest state on the main actor and clear it on disconnect.
 - Keep presentation calculations in `ArribaCore/MonitorPresentation.swift` and `MonitorAxis.swift`. Clamp bar travel only. Use one complete sample for every control.
-- Own a single reusable `MonitorWindow` in the app delegate. Share one status subscription with the menu. Limit motion updates in `MonitorModel` to 60 per second, skip unchanged frames and suspend the timer when hidden or disconnected. Opening the monitor must never restart discovery.
+- Own a single reusable `MonitorWindow` in the app delegate. Observe the session directly in the menu and status icon, with one status subscription for the monitor. Bring the window forward on the active Space even when the accessory app is inactive. Limit motion updates in `MonitorModel` to 60 per second, skip unchanged frames and suspend the timer when hidden or disconnected. Opening the monitor must never restart discovery.
+- Derive the absolute cap pose from the same raw sample as the bars in `ArribaCore/CapPose.swift`. Project the original geometry through a fixed orthographic camera in Core Graphics. Cache one image per renderer, keyed by pose and display scale. Keep the numeric controls available with 3D hidden, Reduce Motion enabled or rendering unavailable.
+- Check the actual menu title and window visibility after changes to app startup or menu wiring. Verify the accessibility roles and values of SwiftUI controls in the hosted tests.
 
 ### SpaceMouse connection design
 

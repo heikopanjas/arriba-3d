@@ -30,6 +30,7 @@ struct AxisRow: View {
                 .frame(width: 62, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isStaticText)
         .accessibilityLabel(self.name)
         .accessibilityValue(self.value.text)
     }

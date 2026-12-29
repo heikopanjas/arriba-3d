@@ -110,6 +110,10 @@ struct MonitorTests {
         let delegate = AppDelegate(session: session, discovery: HIDDiscovery(session: session), enabled: false)
         let event = Notification(name: NSApplication.didFinishLaunchingNotification)
         delegate.applicationDidFinishLaunching(event)
+        let menu = StatusMenu(session: delegate.session, application: NSApplication.shared, showMonitor: delegate.showMonitor, retry: delegate.wake)
+        let icon = MenuIcon(session: delegate.session)
+        #expect(menu.session.status == .waiting)
+        #expect(icon.session.status.iconName == "CompactWaiting")
         let controller = delegate.monitorWindow
         defer {
             controller.window.close()
@@ -119,7 +123,11 @@ struct MonitorTests {
         session.update([7: source.endpoint])
         source.queue.push(InputReport(id: 1, payload: [35, 0, 236, 254, 102, 0]))
         try await self.wait { session.accepted == 1 }
-        delegate.showMonitor()
+        #expect(menu.session.status.title == "Fixture · USB · Connected")
+        #expect(icon.session.status.iconName == "CompactConnected")
+        menu.showMonitor()
+        #expect(controller.window.collectionBehavior.contains(.moveToActiveSpace))
+        #expect(controller.window.collectionBehavior.contains(.fullScreenAuxiliary))
         #expect(controller.model.frame.translation == SIMD3(35, -276, 102))
         #expect(controller.model.running == true)
         controller.updateVisibility([])
@@ -141,6 +149,8 @@ struct MonitorTests {
         #expect(source.closed == 0)
         #expect(source.reads == 5)
         session.stop()
+        #expect(menu.session.status == .waiting)
+        #expect(icon.session.status.iconName == "CompactWaiting")
         #expect(controller.model.frame == MonitorPresentation(status: .waiting))
         #expect(controller.model.running == false)
         #expect(source.closed == 1)
@@ -163,7 +173,7 @@ struct MonitorTests {
             model.setVisible(true)
             defer { model.setVisible(false) }
             var retries = 0
-            let view = MonitorView(model: model, retry: { retries += 1 })
+            let view = MonitorView(model: model, motionOverride: true, retry: { retries += 1 })
             let host = NSHostingView(rootView: view)
             host.setFrameSize(host.fittingSize)
             host.layoutSubtreeIfNeeded()

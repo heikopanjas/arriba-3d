@@ -2,18 +2,18 @@ import ArribaCore
 import SwiftUI
 
 struct StatusMenu: View {
-    let status: ConnectionStatus
+    @ObservedObject var session: SpaceMouseSession
     let application: any ApplicationTerminating
 
     let showMonitor: @MainActor () -> Void
     let retry: @MainActor () -> Void
 
     var body: some View {
-        Text(self.status.title)
+        Text(self.session.status.title)
         Button("Show Monitor", action: self.showMonitor)
             .keyboardShortcut("m", modifiers: [.command, .shift])
         Button("Reconnect", action: self.retry)
-            .disabled(self.status.isConnected == true)
+            .disabled(self.session.status.isConnected == true)
         Divider()
         Button("Quit Arriba3D", action: self.application.quitAction)
             .keyboardShortcut("q")

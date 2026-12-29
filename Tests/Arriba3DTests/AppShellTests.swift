@@ -19,9 +19,12 @@ struct AppShellTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "LSUIElement") as? Bool == true)
         let spy = ApplicationSpy()
         var requests = 0
-        let menu = StatusMenu(status: .waiting, application: spy, showMonitor: { requests += 1 }, retry: {})
+        let session = SpaceMouseSession()
+        let icon = MenuIcon(session: session)
+        _ = icon.body
+        let menu = StatusMenu(session: session, application: spy, showMonitor: { requests += 1 }, retry: {})
         _ = menu.body
-        #expect(menu.status.title == "Waiting for SpaceMouse")
+        #expect(menu.session.status.title == "Waiting for SpaceMouse")
         menu.showMonitor()
         #expect(requests == 1)
         #expect(spy.requests == 0)

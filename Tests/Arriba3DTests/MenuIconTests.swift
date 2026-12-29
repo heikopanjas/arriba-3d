@@ -24,9 +24,9 @@ struct MenuIconTests {
         let discovery = HIDDiscovery(session: session, registry: registry, calls: HIDCalls<IOHIDDevice>.system)
         let delegate = AppDelegate(session: session, discovery: discovery, enabled: true)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
-        #expect(delegate.status == .failed(.unavailable))
+        #expect(delegate.session.status == .failed(.unavailable))
         delegate.sleep()
-        #expect(delegate.status == .waiting)
+        #expect(delegate.session.status == .waiting)
         delegate.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
     }
 
@@ -37,6 +37,6 @@ struct MenuIconTests {
         delegate.sleep()
         delegate.wake()
         delegate.applicationWillTerminate(event)
-        #expect(delegate.status == .waiting)
+        #expect(delegate.session.status == .waiting)
     }
 }

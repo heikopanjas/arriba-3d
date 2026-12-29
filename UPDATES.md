@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.6.0, 01:06:35 CET, visualize the Compact in 3D)
+
+- added an absolute six-axis pose, a fixed base and a marked cap projected with Core Graphics
+- added a keyboard toggle, Reduce Motion support, cached rendering and a numeric fallback
+- verified the accessibility values for all six axes, buttons, status and report rate
+- fixed the stale menu status and brought the monitor forward when the app is inactive
+- rationale: compare physical motion to raw readings while keeping the monitor usable without graphics
+- version bump: 0.5.0 to 0.6.0 (MINOR for 3D visualization, build 5)
+
 ### 2026-12-29 (v0.5.0, 00:51:16 CET, display live SpaceMouse readings)
 
 - added Show Monitor with six centered bars, signed counts, button states and measured reports per second

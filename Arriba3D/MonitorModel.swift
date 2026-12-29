@@ -5,6 +5,7 @@ import Foundation
 @MainActor
 final class MonitorModel: NSObject, ObservableObject {
     @Published private(set) var frame = MonitorPresentation(status: .waiting)
+    @Published private var capOverride: Bool?
     private let sample: () -> MonitorPresentation
     private let now: () -> TimeInterval
     private var nextSample: TimeInterval = 0
@@ -19,6 +20,14 @@ final class MonitorModel: NSObject, ObservableObject {
     init(now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }, sample: @escaping () -> MonitorPresentation) {
         self.now = now
         self.sample = sample
+    }
+
+    func showsCap(reduceMotion: Bool) -> Bool {
+        return self.capOverride ?? (reduceMotion == false)
+    }
+
+    func toggleCap(reduceMotion: Bool) -> Void {
+        self.capOverride = self.showsCap(reduceMotion: reduceMotion) == false
     }
 
     func transition(_ status: ConnectionStatus) -> Void {

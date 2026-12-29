@@ -4,7 +4,7 @@
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P6.1.** P1 through P5 are verified. Work in phase order
+**Next step · P7.1.** P1 through P6 are verified. Work in phase order
 unless a dependency below allows otherwise. Each checkbox can be assigned by
 its ID. Mark it done after verification and record the result or link to the
 test. Keep failed or untested checks open. No step requires an automatic commit.
@@ -280,25 +280,59 @@ passed. The branch controls measured 18/32 and 32/32 outcomes.
 
 ## P6 · Add the 3D cap
 
-- [ ] **P6.1** Test a pure pose calculation using neutral, single-axis,
+- [x] **P6.1** Test a pure pose calculation using neutral, single-axis,
   combined, held and out-of-range snapshots. Use the orientation from H1.
   Decide and record the transform order, maximum travel and rotation.
-- [ ] **P6.2** Build `CapView.swift` with original geometry for the base, cap
+- [x] **P6.2** Build `CapView.swift` with original geometry for the base, cap
   and orientation mark. Use a native Apple rendering API. Keep the camera and
   base fixed. Derive each pose from the latest complete state and suspend
   rendering when hidden, idle or disabled.
-- [ ] **P6.3** Add the 3D visibility control and Reduce Motion behavior.
+- [x] **P6.3** Add the 3D visibility control and Reduce Motion behavior.
   Exercise the fallback without a renderer. Validate keyboard access, VoiceOver
   labels, contrast, light and dark modes and the smallest supported window.
   Drive the actual views in automated tests with injected device states,
   accessibility settings and renderer success and failure.
-- [ ] **P6.4** Run [H2.1–H2.2](#h2--validate-the-monitor). Compare the physical cap,
+- [x] **P6.4** Run [H2.1–H2.2](#h2--validate-the-monitor). Compare the physical cap,
   signed readout and 3D pose. Correct visual coordinate conversion without
   changing the decoder's raw signed values.
 
 **Exit check.** Holding the same input produces the same pose indefinitely.
 After a return to zero the cap is centered. The monitor remains fully usable
 with graphics disabled.
+
+**P6 verification · 2026-12-29 · 0.6.0 build 5.** The
+[pose tests](../Tests/ArribaCoreTests/CapPoseTests.swift) cover H1 signs,
+clamping, combined transforms, 500 repetitions of a held sample and neutral
+reset. See [cap geometry and motion](Software%20Specification.md#cap-geometry-and-motion)
+for the transform order and limits. [Hosted tests](../Tests/Arriba3DTests/CapViewTests.swift)
+verify pixel-identical reset, reuse while stationary, scale changes, an
+unavailable bitmap context, both motion preferences and ⌘3. The in-process
+accessibility tree exposed the status, six signed readings, both button
+states and rate as text. Light and dark renders were inspected. The 480-point
+layout handled a wrapping error and both actions. A local keyboard check
+resized the same window from 480 to 748 points and back.
+
+The first live run exposed a stale menu and a window ordered behind the
+active app. The menu and icon now observe the session directly. The monitor
+moves to the current Space and explicitly comes forward. A disposable Debug
+build on macOS 15.8.6 confirmed that invoking **Show Monitor** from the real
+status menu brought up a visible connected window. After stopping discovery
+in that instance, **Reconnect** went from enabled while waiting to disabled
+with the USB Compact connected. The standard Debug app was relaunched.
+The operator confirmed on 2026-12-29 that the app, numeric monitor and 3D
+view worked flawlessly with the USB Compact after the fixes. This is the
+operator’s overall acceptance of P6. The individual H2.1–H2.2 gestures were
+not logged separately. H2.3 performance measurements remain scheduled for P7.
+
+All 46 tests passed without skips. The signed Release bundle passed strict
+signature verification. Xcode 26.3, Swift 6.2.4 and XcodeGen 2.49.1 produced
+`.build/Coverage/8c885177b9c4-f42e_8b2/summary.json`. All nine gate checks
+passed. The branch controls measured 18/32 and 32/32 outcomes.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 564/564 | 80/80 | 119/119 | 54/54 |
+| ArribaCore | 441/441 | 80/80 | 192/192 | 109/109 |
 
 ## P7 · Verify recovery and responsiveness
 
@@ -436,8 +470,8 @@ name or hardware record when verified.
 | R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 menu and window tests passed. H3 pending. |
 | R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Passed in P2–P4, including `burstAndRecovery` and `capturedMovementAndPartialRelease`. |
 | R10 | P3, P5 | Clock tests and live rate display | Passed in P3 and P5 with clock tests and live USB rate display. |
-| R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | P5 presentation tests passed. Accessibility review and H2 pending. |
-| R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pending |
+| R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | Presentation, keyboard and accessibility checks passed. Operator accepted the live monitor in P6. |
+| R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pose and fallback tests passed. Operator accepted the 3D view in P6. |
 | R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Pending |
 | R17–R18 | P3, P4, P7 | Safety review, cancellation, retained resources, H3 and H4 | Pending |
 | R19 | P1, P8 | Clean generation, Debug build and hostless tests | Pending |

@@ -8,6 +8,10 @@ public struct MonitorAxis: Sendable {
     /// Clamp visual travel only. Positive readings carry an explicit plus sign.
     public init(_ value: Int32) {
         self.text = value > 0 ? "+\(value)" : String(value)
-        self.travel = min(1, max(-1, Double(value) / Double(CompactDeviceDefinition.axisRange.upperBound)))
+        self.travel = Self.fraction(value)
+    }
+
+    static func fraction(_ value: Int32) -> Double {
+        return min(1, max(-1, Double(value) / Double(CompactDeviceDefinition.axisRange.upperBound)))
     }
 }

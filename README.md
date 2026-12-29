@@ -4,7 +4,7 @@ Arriba3D is a native macOS menu bar app for 3Dconnexion SpaceMouse devices.
 It reads all six axes and both buttons on one USB SpaceMouse Compact.
 Choose **Show Monitor** from the menu bar to see live signed counts,
 zero-centered bars, left and right button states and reports per second.
-The 3D view is planned. Wireless connections are simulated in tests only.
+A 3D cap follows the same readings. Wireless connections are simulated in tests only.
 
 Arriba3D opens the Compact without exclusive access and sends no mouse,
 keyboard or device output. Other software can still respond to the same
@@ -31,6 +31,13 @@ actual readings. A quiet Compact can show zero reports per second while
 connected. Closing the monitor stops display updates and keeps the device
 open. **Show Monitor** brings the same window back with the latest input.
 **Quit Arriba3D** closes the connection.
+
+Use **Hide 3D** or **Show 3D** (⌘3) to switch between the full and compact
+layouts. With Reduce Motion enabled, the monitor starts in compact mode.
+The white mark points away from you at rest. The base stays fixed while the
+cap slides, tilts and twists. The cap illustrates direction and magnitude.
+Read the numbers for exact device counts. If the graphics are unavailable,
+the numeric display stays usable.
 
 Edit [project.yml](project.yml) to change targets or settings. The wrapper
 regenerates the Xcode project. You can also run `xcodegen generate` and open
