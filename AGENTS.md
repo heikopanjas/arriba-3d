@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 01:06:35 CET
+**Last updated:** 2026-12-29 01:25:39 CET
 
 <!-- {preamble} -->
 
@@ -236,7 +236,12 @@ from LLVM must pass the declaration-only syntax check and have zero decisions.
 Use Swift Testing for automated tests. Keep the default suite runnable without
 a connected SpaceMouse or permission to control other apps. Set
 `ARRIBA_SIMULATED=1` in the XcodeGen test action to suppress live discovery.
-Keep the opt-in `Tests/Hardware/` diagnostic outside the app and test scheme.
+Keep the live entry points under `Tests/Hardware/` outside the app and test
+scheme. The hostless suite tests the pure `Monitor/ReportMetrics.swift`
+calculations. Build Debug before using `Tests/Hardware/monitor.sh`.
+Use a monotonic clock, one generation per open and the newest accepted
+report sequence per publication. Report pending input separately from the
+display rate. Keep raw input and local Instruments traces out of Git.
 
 - Put unit tests under `Tests/` alongside fixtures for each supported report format. Check signed axis values, both buttons, neutral input and malformed reports.
 - Use simulated input and recorded output in integration tests under `Tests/` to verify profile changes and disconnects without sending real events.

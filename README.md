@@ -71,6 +71,28 @@ xcrun swiftc -swift-version 6 -module-cache-path .build/ModuleCache \
 
 See the [verified axis and button mapping](Docs/Software%20Specification.md#4-device-and-report-contract).
 
+### Recovery and performance checks
+
+Run `./build.sh debug` first. Quit the regular app to isolate the check.
+The separate [monitor check](Tests/Hardware/monitor.sh) uses the Debug
+framework and the app’s window and rendering code. Run one mode at a time
+from the repository root. The test process quits automatically.
+
+| Command | Procedure |
+| --- | --- |
+| `Tests/Hardware/monitor.sh recovery` | Start unplugged. Follow [H3](Docs/Implementation%20Plan.md#h3--interrupt-and-recover). The window hides after input on the third connection and reopens on the next. Move once after wake. |
+| `Tests/Hardware/monitor.sh restart` | With the Compact attached, check startup and an idle quit after four seconds. |
+| `Tests/Hardware/monitor.sh motion` | Keep the 3D window visible. Wait for the prompt, then move gently and continuously until the 30-second countdown ends. |
+| `Tests/Hardware/monitor.sh idle` | Leave the visible 3D monitor untouched for the 15-second sample. |
+| `Tests/Hardware/monitor.sh hidden` | Leave the Compact untouched during the equivalent run without a visible window. |
+
+The motion and idle checks enable 3D for the test window only. Timing uses
+system uptime from the incoming USB callback to publication of the newest
+sample. The check reports aggregate timings and counters without saving raw
+input. Check the longest silent interval before accepting a continuous run.
+See [P7](Docs/Implementation%20Plan.md#p7--verify-recovery-and-responsiveness)
+for the measurement method and results.
+
 ## Coverage
 
 Run `./build.sh coverage` before declaring any milestone complete. The command

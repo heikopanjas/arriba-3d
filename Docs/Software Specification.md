@@ -1,6 +1,6 @@
 # Arriba3D software specification
 
-**First milestone** · 0.2.0 live monitor · **Status** · 3D monitor accepted, recovery and performance checks pending · **Date** · 2026-12-29
+**First milestone** · 0.2.0 live monitor · **Status** · Recovery and performance verified, release validation pending · **Date** · 2026-12-29
 
 [Implementation plan](Implementation%20Plan.md) · [Hardware checks](Implementation%20Plan.md#hardware-checks) · [Project conventions](../AGENTS.md)
 
@@ -27,8 +27,11 @@ P3 and P4 added session management and USB input in 0.4.0 build 3. The
 menu reports the model, method and connection status. H1 verified the
 wired Compact. P5 added the numeric monitor in 0.5.0 build 4. It displays the
 latest complete sample in a reusable window. P6 adds the 3D cap in 0.6.0
-build 5. The operator confirmed the live monitor on the USB Compact. See
-the implementation plan for the remaining performance and recovery checks.
+build 5. The operator confirmed the live monitor on the USB Compact.
+P7 verified recovery and measured 7.71 ms p95 callback-to-publication
+latency across 1,030 motion samples on the development Mac. See the
+[P7 record](Implementation%20Plan.md#p7--verify-recovery-and-responsiveness)
+for the conditions and limits of that measurement. P8 remains open.
 
 **Planning assumptions.** The proposed baseline is macOS 15, with a 3D cap
 in the first milestone. The 60 Hz publication limit and 50 ms latency target

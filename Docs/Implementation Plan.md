@@ -4,7 +4,7 @@
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P7.1.** P1 through P6 are verified. Work in phase order
+**Next step · P8.1.** P1 through P7 are verified. Work in phase order
 unless a dependency below allows otherwise. Each checkbox can be assigned by
 its ID. Mark it done after verification and record the result or link to the
 test. Keep failed or untested checks open. No step requires an automatic commit.
@@ -336,19 +336,19 @@ passed. The branch controls measured 18/32 and 32/32 outcomes.
 
 ## P7 · Verify recovery and responsiveness
 
-- [ ] **P7.1** Run [H3](#h3--interrupt-and-recover). Exercise sleep, wake,
+- [x] **P7.1** Run [H3](#h3--interrupt-and-recover). Exercise sleep, wake,
   reader cancellation and rapid reattachment. Add a regression test for
   every observed lifecycle fault.
-- [ ] **P7.2** Instrument callback arrival and main-actor publication with
+- [x] **P7.2** Instrument callback arrival and main-actor publication with
   the same monotonic clock and session and sequence IDs. For each rendered
   update use the time of its newest contributing report. Record sample count,
   p95, accepted reports, rejected reports, overflows and display updates.
   Track queue depth separately so coalescing cannot hide a growing backlog.
-- [ ] **P7.3** Run [H2.3](#h2--validate-the-monitor) with the 3D view
+- [x] **P7.3** Run [H2.3](#h2--validate-the-monitor) with the 3D view
   visible. Verify R15 and R16. Compare idle and hidden runs in Instruments.
   Inspect retained handles, tasks and buffers after ten simulated reconnects
   and the physical cycles in H3. Investigate sustained growth or idle redraws.
-- [ ] **P7.4** Review the HID and permission paths against R17. Confirm no
+- [x] **P7.4** Review the HID and permission paths against R17. Confirm no
   control writes, unsolicited input sharing, saved captures or generated
   actions. Run `./build.sh coverage` and lint Swift sources with the checked-in
   `.swift-format`. Resolve failures before the release build.
@@ -356,6 +356,76 @@ passed. The branch controls measured 18/32 and 32/32 outcomes.
 **Exit check.** The recovery matrix passes. No reports overflow during normal
 use, p95 meets the target and hiding the window stops motion-driven drawing.
 Record the measured numbers and test environment.
+
+### P7 results
+
+2026-12-29 · 0.6.1 build 6 · USB SpaceMouse Compact · arm64 MacBook Pro ·
+macOS 15.8.6 · Xcode 26.3 · Swift 6.2.4 · XcodeGen 2.49.1. The
+[opt-in monitor](../Tests/Hardware/monitor.sh) uses the Debug framework
+and the production delegate, window, presentation and rendering sources.
+It runs separately from the menu bar app.
+
+**H3 passed.** The monitor launched waiting, opened the first attachment and
+cleared a held button, axes and report rate on unplug. Five physical removals
+and reattachments produced one active registration at most. The third
+connection was hidden after input. The next connection reopened with the
+latest sample. Sleep closed session 6 cleanly. Wake opened session 7 and
+accepted fresh input. Idle quit and a separate relaunch both closed cleanly.
+
+Four physical removals returned `kIOReturnOffline` from the close call.
+One returned `kIOReturnBadArgument`. These results occurred after unplug.
+[RecoveryTests.swift](../Tests/ArribaCoreTests/RecoveryTests.swift) repeats ten
+cycles for each of those results and for success. Each reader finished, its
+callback and context cleared, and its owning connection was released.
+[WakeTests.swift](../Tests/Arriba3DTests/WakeTests.swift) verifies a fresh
+endpoint and first report after wake. A separate local ownership check
+reopened the attached USB endpoint ten times with ten successful closes.
+Weak references to the queues and connections cleared after each reader
+finished. No duplicate readers or retained callback buffers were observed.
+
+**H2.3 passed.** The first attempt included a 13.28-second input gap and was
+discarded. A title-bar countdown guided the repeat. With the 3D window
+visible for 30 seconds, the longest interval without a report was 0.503 s.
+
+| Measurement | Result |
+| --- | --- |
+| Accepted / rejected / overflows | 3,495 / 0 / 0 |
+| Outstanding reports, peak / end | 4 / 0 |
+| Display publications / motion samples | 1,031 / 1,030 |
+| Unmatched samples | 0 |
+| Peak motion publications in any rolling second | 44 of 60 allowed |
+| Callback to main-actor publication, nearest-rank p95 | 7.71 ms of 50 ms allowed |
+
+[InputTap.swift](../Tests/Hardware/Monitor/InputTap.swift) timestamps arrival
+before forwarding the callback. [ReportMetrics.swift](../Tests/Hardware/Monitor/ReportMetrics.swift)
+matches each update to the newest contributing report using the open
+generation and accepted count. It measures system uptime through main-actor
+frame publication. This excludes display scanout. A publication with no new
+report contributes no latency sample. Outstanding input includes buffered
+reports and any handoff still awaiting acceptance. The peak bounds queue
+depth independently of UI coalescing.
+
+**Idle and hidden.** Instruments 26.0 Time Profiler with Allocations recorded
+two 15-second quiet checks using a locally debug-signed test executable.
+Both had zero reports and zero frame publications. In seconds 3–16 of each
+trace, the profiler sampled 140 ms of CPU time visible and 40 ms hidden,
+including the check itself. Neither trace sampled cap rendering in that
+interval. The visible run sampled the monitor timer and the hidden run did
+not. Local traces are in `.build/P7-traces.2ezUEC/`.
+
+**Safety and coverage.** Reviewed the selected-device registry match, open
+options, callback registration, cleanup and application actions. Production
+code opens without seizing, reads only the selected Compact and contains no
+output or feature writes, event synthesis, MIDI, networking, persistent
+captures or Accessibility permission requests. The measurement harness is
+excluded from the app. All 50 tests passed without skips. Strict Swift lint,
+nine gate checks and both branch controls (18/32 partial, 32/32 full) passed.
+Local evidence is in `.build/Coverage/c64ba3294f9b-x4ke6908/summary.json`.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 564/564 | 80/80 | 119/119 | 54/54 |
+| ArribaCore | 441/441 | 80/80 | 192/192 | 109/109 |
 
 ## P8 · Build and verify the release candidate
 
@@ -467,16 +537,16 @@ name or hardware record when verified.
 | Requirements | Implementation | Evidence required | Result |
 | --- | --- | --- | --- |
 | R01 | P1, P5 | Window and menu smoke tests, H4 | P5 window tests passed. H4 pending. |
-| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 menu and window tests passed. H3 pending. |
+| R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 menu and window tests and P7 H3 passed. |
 | R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Passed in P2–P4, including `burstAndRecovery` and `capturedMovementAndPartialRelease`. |
 | R10 | P3, P5 | Clock tests and live rate display | Passed in P3 and P5 with clock tests and live USB rate display. |
 | R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | Presentation, keyboard and accessibility checks passed. Operator accepted the live monitor in P6. |
 | R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pose and fallback tests passed. Operator accepted the 3D view in P6. |
-| R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Pending |
-| R17–R18 | P3, P4, P7 | Safety review, cancellation, retained resources, H3 and H4 | Pending |
+| R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Passed in P7. See H2.3 and the Instruments comparison. |
+| R17–R18 | P3, P4, P7 | Safety review, cancellation, retained resources, H3 and H4 | P7 safety review, cleanup checks and H3 passed. H4 pending. |
 | R19 | P1, P8 | Clean generation, Debug build and hostless tests | Pending |
 | R20 | P8 | Signed bundle verification and H4 | Pending |
-| R21 | P1, P7, P8 and every later milestone | Lines 100%, functions 100%, regions 100%, branches 100% with verified counts | Pending |
+| R21 | P1, P7, P8 and every later milestone | Lines 100%, functions 100%, regions 100%, branches 100% with verified counts | Passed through P7. Repeat for the P8 candidate. |
 
 ## Later milestones
 

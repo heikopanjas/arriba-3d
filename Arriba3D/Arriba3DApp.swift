@@ -13,9 +13,3 @@ struct Arriba3DApp: App {
         }
     }
 }
-
-extension ConnectionStatus {
-    var iconName: String {
-        return self.isConnected == true ? "CompactConnected" : "CompactWaiting"
-    }
-}

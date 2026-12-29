@@ -10,3 +10,9 @@ struct MenuIcon: View {
             .accessibilityValue(self.session.status.title)
     }
 }
+
+extension ConnectionStatus {
+    var iconName: String {
+        return self.isConnected == true ? "CompactConnected" : "CompactWaiting"
+    }
+}

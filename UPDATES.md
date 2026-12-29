@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.6.1, 01:25:39 CET, verify recovery and monitor latency)
+
+- tested held-button removal, repeated USB attachment, hidden input, sleep, wake and idle relaunch
+- added opt-in callback timing and queue measurements with a visible countdown for continuous input
+- tested cleanup after offline and invalid-argument close results observed on physical removal
+- compared idle and hidden runs in Instruments and reviewed the read-only HID paths
+- rationale: verify responsiveness and resource cleanup without adding input recording to the app
+- version bump: 0.6.0 to 0.6.1 (PATCH for diagnostics, regression tests and internal source organization, build 6)
+
 ### 2026-12-29 (v0.6.0, 01:06:35 CET, visualize the Compact in 3D)
 
 - added an absolute six-axis pose, a fixed base and a marked cap projected with Core Graphics

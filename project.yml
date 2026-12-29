@@ -8,8 +8,8 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     GENERATE_INFOPLIST_FILE: YES
-    MARKETING_VERSION: "0.6.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "0.6.1"
+    CURRENT_PROJECT_VERSION: "6"
     ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -40,13 +40,13 @@ targets:
   ArribaCoreTests:
     type: bundle.unit-test
     platform: macOS
-    sources: [Tests/ArribaCoreTests]
+    sources: [Tests/ArribaCoreTests, Tests/Hardware/Monitor/ReportMetrics.swift]
     dependencies:
       - target: ArribaCore
   Arriba3DTests:
     type: bundle.unit-test
     platform: macOS
-    sources: [Tests/Arriba3DTests, Tests/ArribaCoreTests/SimulatedConnection.swift]
+    sources: [Tests/Arriba3DTests, Tests/ArribaCoreTests/SimulatedConnection.swift, Tests/ArribaCoreTests/HIDStub.swift]
     dependencies:
       - target: Arriba3D
       - target: ArribaCore

@@ -8,6 +8,10 @@ import Testing
 final class HIDStub {
     var actions: [String] = []
     var result = kIOReturnSuccess
+    var closeResult = kIOReturnSuccess
+    var callbackActive: Bool {
+        return self.callback != nil || self.context != nil
+    }
     var capacity = 7
     var missingProperty = false
     private var callback: IOHIDReportCallback?
@@ -32,7 +36,7 @@ final class HIDStub {
             unschedule: { _, _, _ in self.actions.append("unschedule") },
             close: { _, _ in
                 self.actions.append("close")
-                return kIOReturnSuccess
+                return self.closeResult
             })
     }
 
