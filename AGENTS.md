@@ -1,6 +1,6 @@
 # Project Instructions for AI Coding Agents
 
-**Last updated:** 2026-12-29 01:25:39 CET
+**Last updated:** 2026-12-29 01:33:11 CET
 
 <!-- {preamble} -->
 
@@ -33,7 +33,7 @@ with adjustable sensitivity, dead zones and response curves.
 - **Language:** Swift
 - **Build:** XcodeGen. Define targets, schemes and build settings in the root `project.yml`. Run `xcodegen generate` before building or testing with `xcodebuild`. Treat `Arriba3D.xcodeproj` as generated output.
 - **App bundle ID:** `com.panjas.arriba3d`
-- **Release signing:** For Developer ID distribution, use team `8J2G689FCZ`, identity `Developer ID Application` and profile specifier `Arriba 3D macOS` on the app target only. Keep the profile local and independent of Debug builds and tests.
+- **Release signing:** For Developer ID distribution, use team `8J2G689FCZ`, identity `Developer ID Application` and profile specifier `Arriba 3D macOS` on the app target only. Keep the profile local and independent of Debug builds and tests. Enable hardened runtime and disable base entitlement injection on the Release app to keep debugger access out of the signed bundle.
 - **Interface:** SwiftUI with `MenuBarExtra` and one AppKit window hosting the SwiftUI monitor
 - **Device input:** IOKit HID behind a read-only Swift connection interface, starting with USB
 - **Planned outputs:** Core Graphics for scroll and keyboard events, Core MIDI for MIDI messages
@@ -113,6 +113,7 @@ When initializing a session or analyzing the workspace, refer to instruction fil
 - Follow the [software specification](Docs/Software%20Specification.md) and [implementation plan](Docs/Implementation%20Plan.md) for the read-only monitor. Use the phase and requirement IDs to track verification.
 - Use macOS 15+ and Swift 6. Keep the `Arriba3D` app, `ArribaCore` framework, hostless `ArribaCoreTests` and app-hosted `Arriba3DTests` in `project.yml`. Use its `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` for versioning.
 - Run `./build.sh debug`, `test`, `coverage` or `release` from the repository root. Products, generated coverage evidence and intermediate files stay under `.build/`. Keep generated Xcode projects and signing assets out of Git.
+- Keep `Tools/Release/verify.py` in the coverage digest. Run it automatically after `./build.sh release` builds the app. Check the signed app and embedded framework, hardened runtime, entitlements, embedded profile identifiers and expiry, bundle ID and version before the physical Release test.
 - Keep raw axis values and button states available to the monitor. Apply dead zones, sensitivity and response curves only when mapping input to actions.
 - Keep HID processing independent of SwiftUI refreshes. Publish the latest state on the main actor and clear it on disconnect.
 - Keep presentation calculations in `ArribaCore/MonitorPresentation.swift` and `MonitorAxis.swift`. Clamp bar travel only. Use one complete sample for every control.

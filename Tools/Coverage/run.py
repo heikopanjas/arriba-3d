@@ -44,7 +44,7 @@ def digest(sources):
         files.extend(ROOT / name for name in names)
     for target in sources:
         files.extend(p for p in (ROOT / target).rglob("*") if p.is_file() and ".xcassets/" in str(p))
-    for folder in (TOOLS, ROOT / "Tests"):
+    for folder in (TOOLS, ROOT / "Tools/Release", ROOT / "Tests"):
         files.extend(p for p in folder.rglob("*") if p.suffix in (".swift", ".py"))
     result = hashlib.sha256()
     for path in sorted(files):

@@ -4,6 +4,15 @@ This file is the append-only log of project decisions and notable changes, maint
 
 <!-- {changelog} -->
 
+### 2026-12-29 (v0.6.2, 01:33:11 CET, verify the signed release candidate)
+
+- disabled base entitlement injection for the Release app after finding debugger access in the signed bundle
+- added automatic signature, profile, entitlement and version checks to the Release build
+- included the release verifier in the coverage digest and repeated the gate on both production targets
+- verified a clean Debug build and both test suites without a team or provisioning profile
+- rationale: catch signing regressions before hardware validation while keeping local development independent of distribution credentials
+- version bump: 0.6.1 to 0.6.2 (PATCH for Release signing and verification, build 7)
+
 ### 2026-12-29 (v0.6.1, 01:25:39 CET, verify recovery and monitor latency)
 
 - tested held-button removal, repeated USB attachment, hidden input, sleep, wake and idle relaunch

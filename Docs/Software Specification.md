@@ -1,6 +1,6 @@
 # Arriba3D software specification
 
-**First milestone** · 0.2.0 live monitor · **Status** · Recovery and performance verified, release validation pending · **Date** · 2026-12-29
+**First milestone** · 0.2.0 live monitor · **Status** · Local release candidate 0.6.2 build 7 verified · **Date** · 2026-12-29
 
 [Implementation plan](Implementation%20Plan.md) · [Hardware checks](Implementation%20Plan.md#hardware-checks) · [Project conventions](../AGENTS.md)
 
@@ -31,7 +31,10 @@ build 5. The operator confirmed the live monitor on the USB Compact.
 P7 verified recovery and measured 7.71 ms p95 callback-to-publication
 latency across 1,030 motion samples on the development Mac. See the
 [P7 record](Implementation%20Plan.md#p7--verify-recovery-and-responsiveness)
-for the conditions and limits of that measurement. P8 remains open.
+for the conditions and limits of that measurement. [P8](Implementation%20Plan.md#p8-results)
+verified the local Developer ID build, embedded profile, entitlements and
+100% line, function, region and branch coverage on both production targets.
+The signed app passed the H4 hardware check, completing R01–R21.
 
 **Planning assumptions.** The proposed baseline is macOS 15, with a 3D cap
 in the first milestone. The 60 Hz publication limit and 50 ms latency target

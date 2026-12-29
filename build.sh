@@ -18,3 +18,7 @@ xcodebuild -quiet -project Arriba3D.xcodeproj -scheme Arriba3D \
     -destination "platform=macOS,arch=$(uname -m)" -configuration "$configuration" \
     -derivedDataPath "$PWD/.build/DerivedData" \
     "SYMROOT=$PWD/.build/Products" "OBJROOT=$PWD/.build/Intermediates" "$action"
+
+if [[ "$mode" == release ]]; then
+    /usr/bin/python3 -B Tools/Release/verify.py .build/Products/Release/Arriba3D.app
+fi

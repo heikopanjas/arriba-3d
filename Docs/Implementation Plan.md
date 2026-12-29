@@ -4,10 +4,10 @@
 
 [Software specification](Software%20Specification.md) · [Coverage gate](#automated-coverage-gate) · [Hardware checks](#hardware-checks) · [Requirements](#requirement-coverage) · [Later milestones](#later-milestones)
 
-**Next step · P8.1.** P1 through P7 are verified. Work in phase order
-unless a dependency below allows otherwise. Each checkbox can be assigned by
-its ID. Mark it done after verification and record the result or link to the
-test. Keep failed or untested checks open. No step requires an automatic commit.
+**P1–P8 complete.** The signed local candidate is 0.6.2 build 7.
+All R01–R21 passed. See the [P8 results](#p8-results) for the artifact,
+coverage counts and physical Release check. The [later milestones](#later-milestones)
+remain open.
 
 | Phase | Result | Depends on | Physical input |
 | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Coverage controls distinguish partial from complete runs for all four metrics.
 identical across two generations. Debug launched and quit as an accessory.
 Both test targets and strict formatting passed. The local Release signature
 verified and the embedded profile matched the installed copy. No device input
-was used. The live monitor milestone remains open.
+was used. The live monitor milestone remained open after P1.
 
 | Target | Lines | Functions | Regions | Branches |
 | --- | --- | --- | --- | --- |
@@ -219,7 +219,7 @@ discovery check opened the connected controller, cleared the session on
 removal and reopened it automatically on attachment. A final startup and
 stop check reported USB, then returned to waiting. Debug launched as an
 accessory and quit. Both supplied template images loaded at 18 × 18 points.
-The Release bundle passed strict signature verification. H4 remains open.
+The Release bundle passed strict signature verification. H4 followed in P8.
 
 All 31 automated tests passed with no skips. Xcode 26.3, Swift 6.2.4 and
 XcodeGen 2.49.1 produced the local report
@@ -429,20 +429,20 @@ Local evidence is in `.build/Coverage/c64ba3294f9b-x4ke6908/summary.json`.
 
 ## P8 · Build and verify the release candidate
 
-- [ ] **P8.1** Configure Release signing on the app target in `project.yml`.
+- [x] **P8.1** Configure Release signing on the app target in `project.yml`.
   Use Developer ID Application, team `8J2G689FCZ` and profile specifier
   `Arriba 3D macOS`. Enable hardened runtime. Keep signing assets local.
   Confirm Debug and hostless tests still run without the distribution profile.
-- [ ] **P8.2** Regenerate, run the four-metric gate and build Release from
+- [x] **P8.2** Regenerate, run the four-metric gate and build Release from
   a clean output directory. Attach the exact counts to the candidate record.
   Check version, build number, bundle ID, embedded framework and permitted
   entitlements. Verify with `codesign --verify --deep --strict --verbose=2`
   against the built app. Compare the embedded profile's application identifier
   with the signed app. Never store private keys or profile contents in the repo.
-- [ ] **P8.3** Run [H4](#h4--release-smoke-test) on the actual Release bundle.
+- [x] **P8.3** Run [H4](#h4--release-smoke-test) on the actual Release bundle.
   Record the build and results. Reopen any failed item and repeat the affected
   checks against the replacement build.
-- [ ] **P8.4** Complete the coverage table, README setup and troubleshooting,
+- [x] **P8.4** Complete the coverage table, README setup and troubleshooting,
   tested hardware list, known limitations, version and `UPDATES.md`. Review
   the final diff and identify the local artifact. Keep external notarization,
   packaging and publication as separate distribution work.
@@ -450,6 +450,46 @@ Local evidence is in `.build/Coverage/c64ba3294f9b-x4ke6908/summary.json`.
 **Exit check.** All R01–R21 have passing evidence on the candidate or its
 unchanged source, H4 passes on the signed app and limitations are documented.
 Do not count a signed build as evidence of public distribution readiness.
+
+### P8 results
+
+2026-12-29 · 0.6.2 build 7 · USB SpaceMouse Compact · arm64 MacBook Pro ·
+macOS 15.8.6 · Xcode 26.3 · Swift 6.2.4 · XcodeGen 2.49.1.
+
+**Build and signing.** Regenerated with XcodeGen. A clean Debug build used
+ad hoc signing with no team or embedded profile. Both suites passed with
+50 tests and no skips. The first Release check found
+`com.apple.security.get-task-allow` on 0.6.1 despite a valid signature.
+The [verifier](../Tools/Release/verify.py) rejected that build. Disabling
+base entitlement injection on the Release app removed debugger access.
+
+Built `.build/Products/Release/Arriba3D.app` in clean Release directories.
+The arm64 app and embedded ArribaCore passed strict signature verification
+with Developer ID Application and hardened runtime. The app ID and team
+matched the unexpired embedded profile for `com.panjas.arriba3d`. These
+were the only signed app entitlements. The framework had none. The bundle
+version and menu bar activation policy matched `project.yml`.
+The local candidate's CDHash is `41c214347854c72d3f31830418e776bb30e67cf2`.
+Packaging, notarization and publication remain outside P8.
+
+**Coverage.** Strict Swift lint and nine gate checks passed. The partial
+and full branch controls observed 18/32 and 32/32 outcomes respectively.
+Both targets matched the current source digest in
+`.build/Coverage/7b816b292df7-alksi_v5/summary.json`.
+
+| Target | Lines | Functions | Regions | Branches |
+| --- | --- | --- | --- | --- |
+| Arriba3D | 564/564 | 80/80 | 119/119 | 54/54 |
+| ArribaCore | 441/441 | 80/80 | 192/192 | 109/109 |
+| Total | 1,005/1,005 | 160/160 | 311/311 | 163/163 |
+
+**H4 passed.** Debug quit before the signed Release app launched with
+the USB Compact attached. The operator confirmed all six axes, both buttons,
+3D display, closing and reopening the monitor, recovery after one unplug
+and reconnect, and normal typing and scrolling in another app throughout.
+The Release window was visible. USB removal at 01:34:43 CET, reattachment
+at 01:34:47 and process exit at 01:34:57 were independently observed.
+The app, framework and test sources were unchanged from P7 (`7cd0ce2`).
 
 ## Hardware checks
 
@@ -531,22 +571,21 @@ identifiers out of shared results.
 ## Requirement coverage
 
 Use the [acceptance requirements](Software%20Specification.md#3-acceptance-requirements)
-as the pass criteria. Replace each Pending entry with the result and a test
-name or hardware record when verified.
+as the pass criteria. See [P8 results](#p8-results) for the signed build.
 
 | Requirements | Implementation | Evidence required | Result |
 | --- | --- | --- | --- |
-| R01 | P1, P5 | Window and menu smoke tests, H4 | P5 window tests passed. H4 pending. |
+| R01 | P1, P5, P8 | Window and menu smoke tests, H4 | P5 window tests and P8 H4 passed. |
 | R02–R05 | P3, P4, P5 | Discovery, access failures, stale sessions, H1 and H3 | H1 and automated adapter tests passed. P5 menu and window tests and P7 H3 passed. |
 | R06–R09 | P2, P3, P4 | Decoder fixtures, overflow tests and H1 | Passed in P2–P4, including `burstAndRecovery` and `capturedMovementAndPartialRelease`. |
 | R10 | P3, P5 | Clock tests and live rate display | Passed in P3 and P5 with clock tests and live USB rate display. |
 | R11–R12 | P5, P6 | Presentation tests, accessibility review and H2 | Presentation, keyboard and accessibility checks passed. Operator accepted the live monitor in P6. |
 | R13–R14 | P6 | Pose tests, fallback, Reduce Motion and H2 | Pose and fallback tests passed. Operator accepted the 3D view in P6. |
 | R15–R16 | P5, P7 | Publication counts, latency and hidden-window measurements | Passed in P7. See H2.3 and the Instruments comparison. |
-| R17–R18 | P3, P4, P7 | Safety review, cancellation, retained resources, H3 and H4 | P7 safety review, cleanup checks and H3 passed. H4 pending. |
-| R19 | P1, P8 | Clean generation, Debug build and hostless tests | Pending |
-| R20 | P8 | Signed bundle verification and H4 | Pending |
-| R21 | P1, P7, P8 and every later milestone | Lines 100%, functions 100%, regions 100%, branches 100% with verified counts | Passed through P7. Repeat for the P8 candidate. |
+| R17–R18 | P3, P4, P7, P8 | Safety review, cancellation, retained resources, H3 and H4 | P7 safety review, cleanup checks, H3 and P8 H4 passed. |
+| R19 | P1, P8 | Clean generation, Debug build and hostless tests | Passed in P8 without a team or profile. Both suites passed. |
+| R20 | P8 | Signed bundle verification and H4 | Signature, profile, entitlements and H4 passed on 0.6.2 build 7. |
+| R21 | P1, P7, P8 and every later milestone | Lines 100%, functions 100%, regions 100%, branches 100% with verified counts | Both production targets passed. See [P8 results](#p8-results). |
 
 ## Later milestones
 

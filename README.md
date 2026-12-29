@@ -39,6 +39,28 @@ cap slides, tilts and twists. The cap illustrates direction and magnitude.
 Read the numbers for exact device counts. If the graphics are unavailable,
 the numeric display stays usable.
 
+## Tested hardware and limitations
+
+The physical checks used one USB SpaceMouse Compact (`0x256F:0xC635`) on
+an arm64 MacBook Pro running macOS 15.8.6. Use one Compact at a time.
+Wireless models and receivers have no live connection support yet. The
+monitor shows raw input without calibration, profiles, shortcuts, scrolling
+or LED control.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No window after launch | Choose **Show Monitor** from the Compact icon in the menu bar. |
+| Waiting for SpaceMouse | Confirm the USB Compact appears in System Information under USB. Reattach it and choose **Reconnect** if needed. |
+| SpaceMouse in use by another app | Quit any software holding the device exclusively and choose **Reconnect**. |
+| Access denied or device unavailable | Check for a macOS access prompt and reconnect the device. Arriba3D needs no permission to control other apps. |
+| Input queue full | Choose **Reconnect** to start a fresh session. |
+| Cursor moves while using the cap | Check other drivers and mapping apps. Arriba3D shares the USB device and sends no cursor events. |
+| No 3D cap | Try **Show 3D** (⌘3). Reduce Motion starts the monitor with the cap hidden. |
+
+## Development
+
 Edit [project.yml](project.yml) to change targets or settings. The wrapper
 regenerates the Xcode project. You can also run `xcodegen generate` and open
 `Arriba3D.xcodeproj` in Xcode.
@@ -48,11 +70,30 @@ regenerates the Xcode project. You can also run `xcodegen generate` and open
 | `./build.sh debug` | Locally signed Debug app under `.build/Products/Debug/`. |
 | `./build.sh test` | Hostless core tests and app-hosted Swift Testing tests. |
 | `./build.sh coverage` | Coverage controls, two isolated test builds and exact counts under `.build/Coverage/`. |
-| `./build.sh release` | Signed local app under `.build/Products/Release/`. Requires the matching Developer ID Application identity and installed `Arriba 3D macOS` profile. |
+| `./build.sh release` | Builds and verifies the signed local app under `.build/Products/Release/`. |
 
 Debug and tests work without distribution credentials or hardware. Use a
 logged-in macOS session for the hosted tests. Run `xcrun swift-format lint
 --strict -r Arriba3D ArribaCore Tests Tools` to check Swift formatting.
+
+### Signed local build
+
+Release requires the Developer ID Application identity and private key for
+the team in `project.yml` and the installed `Arriba 3D macOS` profile.
+Keep signing assets outside the repository. Quit Debug before launching
+Release so the menu bar item belongs to the build you intend to test.
+
+```sh
+./build.sh release
+open .build/Products/Release/Arriba3D.app
+```
+
+The [verification script](Tools/Release/verify.py) checks the app and embedded
+framework signatures, hardened runtime, entitlements, profile, bundle ID and
+version. To recheck the existing bundle from the repository root, run
+`/usr/bin/python3 -B Tools/Release/verify.py .build/Products/Release/Arriba3D.app`.
+See the [P8 results](Docs/Implementation%20Plan.md#p8-results) for coverage
+and hardware evidence. Packaging, notarization and publication are separate.
 
 ## Optional hardware check
 
